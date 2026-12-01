@@ -63,67 +63,67 @@ class SummaryScreen extends ConsumerWidget {
                           mainAxisAlignment: MainAxisAlignment.center,
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                        const SizedBox(height: Kids.s8),
-                        Center(child: Mascot(mood: mood, width: 120)),
-                        const SizedBox(height: Kids.s8),
-                        FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Text(
-                            headline,
-                            textAlign: TextAlign.center,
-                            style: numberStyle(
-                              size: 44,
-                              weight: FontWeight.w800,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: Kids.s16),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            for (var i = 0; i < 3; i++) ...[
-                              if (i > 0) const SizedBox(width: Kids.s12),
-                              CustomPaint(
-                                size: const Size.square(52),
-                                painter: KidsStarPainter(
-                                  fill: i < stars ? Kids.sun : null,
-                                ),
-                              ),
-                            ],
-                          ],
-                        ),
-                        const SizedBox(height: Kids.s24),
-                        // The score is the loudest element on screen, so it
-                        // scales down instead of overflowing when the system
-                        // font is huge.
-                        FittedBox(
-                          fit: BoxFit.scaleDown,
-                          alignment: Alignment.center,
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            crossAxisAlignment: CrossAxisAlignment.baseline,
-                            textBaseline: TextBaseline.alphabetic,
-                            children: [
-                              Text(
-                                '${session.correct}',
+                            const SizedBox(height: Kids.s8),
+                            Center(child: Mascot(mood: mood, width: 120)),
+                            const SizedBox(height: Kids.s8),
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                headline,
+                                textAlign: TextAlign.center,
                                 style: numberStyle(
-                                  size: 76,
+                                  size: 44,
                                   weight: FontWeight.w800,
-                                  color: Kids.ink,
                                 ),
                               ),
-                              const SizedBox(width: Kids.s8),
-                              Text(
-                                'de ${SessionState.totalQuestions}',
-                                style: numberStyle(
-                                  size: 26,
-                                  weight: FontWeight.w600,
-                                  color: Kids.inkSoft,
-                                ),
+                            ),
+                            const SizedBox(height: Kids.s16),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                for (var i = 0; i < 3; i++) ...[
+                                  if (i > 0) const SizedBox(width: Kids.s12),
+                                  CustomPaint(
+                                    size: const Size.square(52),
+                                    painter: KidsStarPainter(
+                                      fill: i < stars ? Kids.sun : null,
+                                    ),
+                                  ),
+                                ],
+                              ],
+                            ),
+                            const SizedBox(height: Kids.s24),
+                            // The score is the loudest element on screen, so it
+                            // scales down instead of overflowing when the system
+                            // font is huge.
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: Alignment.center,
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                crossAxisAlignment: CrossAxisAlignment.baseline,
+                                textBaseline: TextBaseline.alphabetic,
+                                children: [
+                                  Text(
+                                    '${session.correct}',
+                                    style: numberStyle(
+                                      size: 76,
+                                      weight: FontWeight.w800,
+                                      color: Kids.ink,
+                                    ),
+                                  ),
+                                  const SizedBox(width: Kids.s8),
+                                  Text(
+                                    'de ${SessionState.totalQuestions}',
+                                    style: numberStyle(
+                                      size: 26,
+                                      weight: FontWeight.w600,
+                                      color: Kids.inkSoft,
+                                    ),
+                                  ),
+                                ],
                               ),
-                            ],
-                          ),
-                        ),
+                            ),
                           ],
                         ),
                       ),
