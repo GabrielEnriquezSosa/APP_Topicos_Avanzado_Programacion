@@ -32,11 +32,11 @@ modesto pierde frames y las animaciones se ven feas):
 flutter run --release
 ```
 
-Versión de respaldo sin cable ni Android (necesita wifi, porque CanvasKit se baja
-del CDN):
+Versión de respaldo sin cable ni Android. Con `--no-web-resources-cdn` el motor
+(CanvasKit) queda dentro del build, así que **tampoco necesita internet**:
 
 ```bash
-flutter build web --release
+flutter build web --release --no-web-resources-cdn
 cd build/web && python3 -m http.server 8080
 ```
 
@@ -101,5 +101,6 @@ odd/tasks/apps-topicos.md            especificación y bitácora del trabajo
    el de la demo.
 2. Batería y cable de datos; probar el cable que se va a usar.
 3. APK de respaldo instalado, por si el cable falla.
-4. Subir el tamaño de letra del sistema al 200% y confirmar que nada se rompe.
-5. Tener a la mano la lista de alumnos real del grupo para Presente.
+4. Versión web en la laptop con `--no-web-resources-cdn`, como último recurso.
+5. Subir el tamaño de letra del sistema al 200% y confirmar que nada se rompe.
+6. Tener a la mano la lista de alumnos real del grupo para Presente.

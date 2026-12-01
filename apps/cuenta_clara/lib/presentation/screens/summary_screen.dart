@@ -57,28 +57,35 @@ class SummaryScreen extends ConsumerWidget {
                             ),
                           ),
                           const SizedBox(height: Grafito.s24),
-                          Row(
-                            crossAxisAlignment: CrossAxisAlignment.baseline,
-                            textBaseline: TextBaseline.alphabetic,
-                            children: [
-                              Text(
-                                '${session.correct}',
-                                style: monoText(
-                                  size: 76,
-                                  weight: FontWeight.w700,
-                                  color: Grafito.accent,
-                                  letterSpacing: -3,
+                          // The score is the loudest element on screen, so it
+                          // scales down instead of overflowing when the system
+                          // font is huge.
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.baseline,
+                              textBaseline: TextBaseline.alphabetic,
+                              children: [
+                                Text(
+                                  '${session.correct}',
+                                  style: monoText(
+                                    size: 76,
+                                    weight: FontWeight.w700,
+                                    color: Grafito.accent,
+                                    letterSpacing: -3,
+                                  ),
                                 ),
-                              ),
-                              const SizedBox(width: Grafito.s8),
-                              Text(
-                                '/ ${SessionState.totalQuestions}',
-                                style: monoText(
-                                  size: 24,
-                                  color: Grafito.inkFaint,
+                                const SizedBox(width: Grafito.s8),
+                                Text(
+                                  '/ ${SessionState.totalQuestions}',
+                                  style: monoText(
+                                    size: 24,
+                                    color: Grafito.inkFaint,
+                                  ),
                                 ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
                           const SizedBox(height: Grafito.s16),
                           ClipRRect(

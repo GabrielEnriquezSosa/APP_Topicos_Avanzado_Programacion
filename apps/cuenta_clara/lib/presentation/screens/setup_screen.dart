@@ -278,8 +278,12 @@ class _DifficultyPill extends StatelessWidget {
           borderRadius: BorderRadius.circular(Grafito.radiusKey),
           child: AnimatedContainer(
             duration: Grafito.quick,
-            height: 56,
-            padding: const EdgeInsets.symmetric(horizontal: Grafito.s16),
+            // No fixed height: the pill must grow with the system font instead of
+            // clipping it. Two 14/11 labels fit in 56 at 100%, not at 200%.
+            padding: const EdgeInsets.symmetric(
+              horizontal: Grafito.s16,
+              vertical: Grafito.s12,
+            ),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(Grafito.radiusKey),
               border: Border.all(

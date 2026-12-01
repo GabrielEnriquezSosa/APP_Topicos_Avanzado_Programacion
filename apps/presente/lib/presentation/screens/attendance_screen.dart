@@ -599,44 +599,53 @@ class _EmptyRoster extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            Icons.groups_2_outlined,
-            size: 44,
-            color: Grafito.inkFaint.withValues(alpha: 0.7),
-          ),
-          const SizedBox(height: Grafito.s16),
-          const Text(
-            'La lista está vacía',
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w600,
-              color: Grafito.ink,
+    // Scrollable so the empty state survives a 200% system font instead of
+    // overflowing the body, while still centring when there is room.
+    return LayoutBuilder(
+      builder: (context, constraints) => SingleChildScrollView(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: constraints.maxHeight),
+          child: Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  Icons.groups_2_outlined,
+                  size: 44,
+                  color: Grafito.inkFaint.withValues(alpha: 0.7),
+                ),
+                const SizedBox(height: Grafito.s16),
+                const Text(
+                  'La lista está vacía',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: Grafito.ink,
+                  ),
+                ),
+                const SizedBox(height: Grafito.s8),
+                Text(
+                  'Agrega al primer alumno para\nempezar a pasar lista.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 13,
+                    height: 1.5,
+                    color: Grafito.inkMuted,
+                  ),
+                ),
+                const SizedBox(height: Grafito.s24),
+                TextButton(
+                  onPressed: onAdd,
+                  style: TextButton.styleFrom(foregroundColor: Grafito.accent),
+                  child: const Text(
+                    'Agregar alumno',
+                    style: TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                ),
+              ],
             ),
           ),
-          const SizedBox(height: Grafito.s8),
-          Text(
-            'Agrega al primer alumno para\nempezar a pasar lista.',
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 13,
-              height: 1.5,
-              color: Grafito.inkMuted,
-            ),
-          ),
-          const SizedBox(height: Grafito.s24),
-          TextButton(
-            onPressed: onAdd,
-            style: TextButton.styleFrom(foregroundColor: Grafito.accent),
-            child: const Text(
-              'Agregar alumno',
-              style: TextStyle(fontWeight: FontWeight.w600),
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
