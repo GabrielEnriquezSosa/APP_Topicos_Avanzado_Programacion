@@ -47,70 +47,70 @@ class SetupScreen extends ConsumerWidget {
                             mainAxisAlignment: MainAxisAlignment.center,
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                          const SizedBox(height: Grafito.s32),
-                          Text(
-                            '¿Qué entrenamos\nhoy?',
-                            style: TextStyle(
-                              fontSize: 34,
-                              height: 1.12,
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: -1,
-                              color: Grafito.ink,
-                            ),
-                          ),
-                          const SizedBox(height: Grafito.s8),
-                          Text(
-                            '10 preguntas. Sin reloj, sin castigos.',
-                            style: TextStyle(
-                              fontSize: 14,
-                              color: Grafito.inkMuted,
-                            ),
-                          ),
-                          const SizedBox(height: Grafito.s32),
-                          Text('OPERACIÓN', style: overline()),
-                          const SizedBox(height: Grafito.s12),
-                          GridView.count(
-                            crossAxisCount: 2,
-                            shrinkWrap: true,
-                            padding: EdgeInsets.zero,
-                            physics: const NeverScrollableScrollPhysics(),
-                            childAspectRatio: 1.9,
-                            mainAxisSpacing: Grafito.s12,
-                            crossAxisSpacing: Grafito.s12,
-                            children: [
-                              for (final op in Operation.values)
-                                _OperationTile(
-                                  operation: op,
-                                  selected: op == operation,
-                                  onTap: () {
-                                    HapticFeedback.selectionClick();
-                                    notifier.selectOperation(op);
-                                  },
+                              const SizedBox(height: Grafito.s32),
+                              Text(
+                                '¿Qué entrenamos\nhoy?',
+                                style: TextStyle(
+                                  fontSize: 34,
+                                  height: 1.12,
+                                  fontWeight: FontWeight.w700,
+                                  letterSpacing: -1,
+                                  color: Grafito.ink,
                                 ),
-                            ],
-                          ),
-                          const SizedBox(height: Grafito.s24),
-                          Text('DIFICULTAD', style: overline()),
-                          const SizedBox(height: Grafito.s12),
-                          Row(
-                            children: [
-                              for (final level in Difficulty.values) ...[
-                                Expanded(
-                                  child: _DifficultyPill(
-                                    difficulty: level,
-                                    selected: level == difficulty,
-                                    onTap: () {
-                                      HapticFeedback.selectionClick();
-                                      notifier.selectDifficulty(level);
-                                    },
-                                  ),
+                              ),
+                              const SizedBox(height: Grafito.s8),
+                              Text(
+                                '10 preguntas. Sin reloj, sin castigos.',
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  color: Grafito.inkMuted,
                                 ),
-                                if (level != Difficulty.values.last)
-                                  const SizedBox(width: Grafito.s12),
-                              ],
-                            ],
-                          ),
-                          const SizedBox(height: Grafito.s24),
+                              ),
+                              const SizedBox(height: Grafito.s32),
+                              Text('OPERACIÓN', style: overline()),
+                              const SizedBox(height: Grafito.s12),
+                              GridView.count(
+                                crossAxisCount: 2,
+                                shrinkWrap: true,
+                                padding: EdgeInsets.zero,
+                                physics: const NeverScrollableScrollPhysics(),
+                                childAspectRatio: 1.9,
+                                mainAxisSpacing: Grafito.s12,
+                                crossAxisSpacing: Grafito.s12,
+                                children: [
+                                  for (final op in Operation.values)
+                                    _OperationTile(
+                                      operation: op,
+                                      selected: op == operation,
+                                      onTap: () {
+                                        HapticFeedback.selectionClick();
+                                        notifier.selectOperation(op);
+                                      },
+                                    ),
+                                ],
+                              ),
+                              const SizedBox(height: Grafito.s24),
+                              Text('DIFICULTAD', style: overline()),
+                              const SizedBox(height: Grafito.s12),
+                              Row(
+                                children: [
+                                  for (final level in Difficulty.values) ...[
+                                    Expanded(
+                                      child: _DifficultyPill(
+                                        difficulty: level,
+                                        selected: level == difficulty,
+                                        onTap: () {
+                                          HapticFeedback.selectionClick();
+                                          notifier.selectDifficulty(level);
+                                        },
+                                      ),
+                                    ),
+                                    if (level != Difficulty.values.last)
+                                      const SizedBox(width: Grafito.s12),
+                                  ],
+                                ],
+                              ),
+                              const SizedBox(height: Grafito.s24),
                             ],
                           ),
                         ),
