@@ -61,6 +61,7 @@ apps/
     test/domain/attendance_test.dart        ciclo de estados y undo con repo falso
 docs/
   conceptos-ui-ux.md                 qué se enseña, dónde vive y cómo se demuestra
+  capturas/                           vistas renderizadas a 390x844 para el reporte
 odd/tasks/apps-topicos.md            especificación y bitácora del trabajo
 ```
 

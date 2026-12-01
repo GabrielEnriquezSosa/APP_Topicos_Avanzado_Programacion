@@ -37,10 +37,16 @@ class SetupScreen extends ConsumerWidget {
                 children: [
                   const _Brand(),
                   Expanded(
-                    child: SingleChildScrollView(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
+                    child: LayoutBuilder(
+                      builder: (context, constraints) => SingleChildScrollView(
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(
+                            minHeight: constraints.maxHeight,
+                          ),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
                           const SizedBox(height: Grafito.s32),
                           Text(
                             '¿Qué entrenamos\nhoy?',
@@ -105,7 +111,9 @@ class SetupScreen extends ConsumerWidget {
                             ],
                           ),
                           const SizedBox(height: Grafito.s24),
-                        ],
+                            ],
+                          ),
+                        ),
                       ),
                     ),
                   ),
@@ -126,6 +134,7 @@ class SetupScreen extends ConsumerWidget {
                           ),
                         ),
                         textStyle: const TextStyle(
+                          fontFamily: Grafito.sans,
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
                           letterSpacing: 0.1,

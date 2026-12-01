@@ -169,6 +169,7 @@ class SummaryScreen extends ConsumerWidget {
                           ),
                         ),
                         textStyle: const TextStyle(
+                          fontFamily: Grafito.sans,
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
                         ),
@@ -191,6 +192,7 @@ class SummaryScreen extends ConsumerWidget {
                           ),
                         ),
                         textStyle: const TextStyle(
+                          fontFamily: Grafito.sans,
                           fontSize: 15,
                           fontWeight: FontWeight.w600,
                         ),

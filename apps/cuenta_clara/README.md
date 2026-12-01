@@ -25,7 +25,7 @@ porque una calculadora resuelve el problema y no demuestra nada de UI/UX.
 flutter pub get
 flutter run                    # desarrollo
 flutter run --release          # para presentar: en debug un Android modesto pierde frames
-flutter test                   # 9 pruebas de dominio
+flutter test                   # 15 pruebas: reglas del juego y layout a 390x844
 flutter build web --release --no-web-resources-cdn   # respaldo sin internet
 ```
 

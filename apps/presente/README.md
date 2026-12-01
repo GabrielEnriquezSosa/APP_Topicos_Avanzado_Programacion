@@ -26,7 +26,7 @@ toda acción destructiva se puede deshacer.
 flutter pub get
 flutter run                    # desarrollo
 flutter run --release          # para presentar
-flutter test                   # 10 pruebas: ciclo de estados, totales y notifier
+flutter test                   # 16 pruebas: estados, totales, notifier y layout
 flutter build web --release --no-web-resources-cdn   # respaldo sin internet
 ```
 

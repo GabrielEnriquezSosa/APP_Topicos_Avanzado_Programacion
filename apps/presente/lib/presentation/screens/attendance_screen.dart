@@ -559,6 +559,7 @@ class _BottomBar extends StatelessWidget {
                   borderRadius: BorderRadius.circular(Grafito.radiusKey),
                 ),
                 textStyle: const TextStyle(
+                          fontFamily: Grafito.sans,
                   fontSize: 14.5,
                   fontWeight: FontWeight.w700,
                 ),

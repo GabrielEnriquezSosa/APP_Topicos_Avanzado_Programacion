@@ -141,6 +141,7 @@ class _AddStudentSheetState extends State<_AddStudentSheet> {
                   borderRadius: BorderRadius.circular(Grafito.radiusKey),
                 ),
                 textStyle: const TextStyle(
+                          fontFamily: Grafito.sans,
                   fontSize: 15,
                   fontWeight: FontWeight.w700,
                 ),

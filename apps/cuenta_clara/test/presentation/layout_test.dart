@@ -19,9 +19,8 @@ Widget _withTextScale({required Widget child, required double scale}) {
     debugShowCheckedModeBanner: false,
     theme: grafitoTheme(),
     builder: (context, appChild) => MediaQuery(
-      data: MediaQuery.of(context).copyWith(
-        textScaler: TextScaler.linear(scale),
-      ),
+      data: MediaQuery.of(context)
+          .copyWith(textScaler: TextScaler.linear(scale)),
       child: appChild ?? const SizedBox.shrink(),
     ),
     home: child,
@@ -59,11 +58,10 @@ Future<void> _pump(WidgetTester tester, Widget app) async {
 
 void main() {
   for (final scale in [1.0, 2.0]) {
-    testWidgets('configuracion cabe en telefono a escala $scale', (tester) async {
-      await _pump(
-        tester,
-        ProviderScope(child: _Flow(textScale: scale)),
-      );
+    testWidgets('configuracion cabe en telefono a escala $scale', (
+      tester,
+    ) async {
+      await _pump(tester, ProviderScope(child: _Flow(textScale: scale)));
       expect(tester.takeException(), isNull);
       expect(find.text('Empezar sesión'), findsWidgets);
     });

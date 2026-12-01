@@ -33,17 +33,14 @@ List<Student> _roster() => [
 Widget _app({required List<Student> roster, required double scale}) {
   return ProviderScope(
     overrides: [
-      rosterRepositoryProvider.overrideWithValue(
-        _FakeRosterRepository(roster),
-      ),
+      rosterRepositoryProvider.overrideWithValue(_FakeRosterRepository(roster)),
     ],
     child: MaterialApp(
       debugShowCheckedModeBanner: false,
       theme: grafitoTheme(),
       builder: (context, child) => MediaQuery(
-        data: MediaQuery.of(
-          context,
-        ).copyWith(textScaler: TextScaler.linear(scale)),
+        data: MediaQuery.of(context)
+            .copyWith(textScaler: TextScaler.linear(scale)),
         child: child ?? const SizedBox.shrink(),
       ),
       home: const AttendanceScreen(),
