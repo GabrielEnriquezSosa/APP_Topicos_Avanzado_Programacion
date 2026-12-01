@@ -48,7 +48,8 @@ sigue siendo igual de clara.
 imposible**; lo segundo mejor es explicarlo; lo peor es dejarlo pasar y reclamar
 después.
 
-**Dónde vive.** `presentation/screens/session_screen.dart`, `_Keypad`: el teclado
+**Dónde vive.** `apps/cuenta_clara/lib/presentation/screens/session_screen.dart`,
+`_Keypad`: el teclado
 solo tiene dígitos. En `domain/session.dart`, `press()` limita a 3 caracteres y
 normaliza los ceros a la izquierda. El botón de comprobar está deshabilitado con la
 entrada vacía (`SessionState.canSubmit`).
@@ -93,7 +94,8 @@ explica qué pasa y ofrece la acción directa.
 equivoque. Un "Deshacer" solo interrumpe a quien se equivocó, y en el momento en que
 se equivocó.
 
-**Dónde vive.** `presentation/screens/attendance_screen.dart`: `Dismissible` con
+**Dónde vive.**
+`apps/presente/lib/presentation/screens/attendance_screen.dart`: `Dismissible` con
 `_showUndo`, y el `markAll` mutando a todos sin preguntar nada.
 
 **Cómo demostrarlo.** Desliza un alumno para eliminarlo y **deshaz** en el mismo
@@ -109,26 +111,38 @@ implementado en 20 líneas.
 **Qué es.** En una pantalla hay un solo rey. En Cuenta Clara es la operación; en
 Presente son los totales. Todo lo demás se ordena debajo de eso.
 
-**Dónde vive.** `lib/presentation/theme/grafito.dart`, `monoText()` con
-`FontFeature.tabularFigures()`.
+**Dónde vive.** `apps/cuenta_clara/lib/presentation/theme/kids_theme.dart`
+(`numberStyle()`) y `apps/presente/lib/presentation/theme/campus_theme.dart`
+(`dataStyle()`), ambos con `FontFeature.tabularFigures()`.
 
-**Cómo demostrarlo.** Mientras la sesión avanza, mira el contador de racha: los
-dígitos **no se mueven** de lugar aunque cambien. Eso es porque todos ocupan el mismo
-ancho. Sin esa propiedad, cada número nuevo empuja el layout.
+**Cómo demostrarlo.** En Cuenta Clara, mientras la sesión avanza, mira el contador
+de racha; en Presente, mira los totales de arriba: los dígitos **no se mueven** de
+lugar aunque cambien. Eso es porque todos ocupan el mismo ancho. Sin esa propiedad,
+cada número nuevo empuja el layout.
 
 ---
 
-## 8. Elevación sin sombras
+## 8. Elevación: también es una decisión de público
 
-**Qué es.** Profundidad no significa "sombra difusa". Se puede comunicar jerarquía
-con variación de superficie, bordes de 1px y contraste.
+**Qué es.** Profundidad no significa "sombra difusa", y además la elevación correcta
+depende de quién usa la app. Aquí las dos apps resuelven el mismo problema con
+soluciones opuestas, a propósito:
 
-**Dónde vive.** `presentation/theme/grafito.dart`: `canvas`, `surface`, `raised`,
-`border`.
+- **Cuenta Clara** usa la firma de **sticker**: borde de 3 px y sombra sólida con
+  desplazamiento, nunca difuminada. A un niño le lee mejor la página: cada pieza
+  parece un objeto pegado que se puede tocar.
+- **Presente** usa la firma de **documento**: bordes de 1 px y sin sombras; la
+  jerarquía se construye con tipografía y aire. A un adulto le distrae la sombra.
 
-**Cómo demostrarlo.** Compara la app contra un template de Flutter sin tocar: el
-template tiene sombras y azul de fábrica. Aquí el fondo es casi negro, las tarjetas
-son casi el mismo negro un paso arriba, y una línea de 1px hace todo el trabajo.
+**Dónde vive.** `apps/cuenta_clara/lib/presentation/theme/kids_theme.dart`
+(`Kids.stickerShadow`) y `apps/presente/lib/presentation/theme/campus_theme.dart`
+(`paper`, `surface`, `rule`).
+
+**Cómo demostrarlo.** Pon las dos apps lado a lado. En Cuenta Clara cada tarjeta y
+cada tecla "sale" del fondo con su sombra sólida. En Presente las filas se separan
+con una línea de 1 px y nada flota; la única sombra del sistema vive en la barra
+inferior. Misma pregunta (¿qué es tocable?), dos respuestas, cada una correcta para
+su público.
 
 ---
 
@@ -138,10 +152,12 @@ son casi el mismo negro un paso arriba, y una línea de 1px hace todo el trabajo
 del diseño, no un extra del final.
 
 **Dónde vive.**
-- `Semantics` en cada tecla (`presentation/screens/session_screen.dart`, `_Key`) y
-  en cada alumno (`presentation/screens/attendance_screen.dart`, `_StudentRow`): un
+- `Semantics` en cada tecla (`apps/cuenta_clara/lib/presentation/screens/session_screen.dart`,
+  `_Key`) y en cada alumno (`apps/presente/lib/presentation/screens/attendance_screen.dart`,
+  `_StudentRow`): un
   lector de pantalla anuncia "Borrar", "Comprobar" o "Ana Ruiz, Presente".
-- Teclas de 42 a 58 puntos: el mínimo recomendado es 44.
+- Teclas que crecen con el layout y ningún control por debajo de 44 px (el botón
+  de salir es de 44): el mínimo recomendado es 44.
 - El estado nunca se comunica solo con color: siempre lleva etiqueta e icono.
 
 **Cómo demostrarlo.** Sube el tamaño de letra del sistema al 200%. La app no se
@@ -155,9 +171,13 @@ elástico.
 **Qué es.** La animación comunica (de dónde vino algo), no decora. Por eso tiene
 duración explícita y se puede desactivar.
 
-**Dónde vive.** `Grafito.quick` (160 ms) y `Grafito.page` (220 ms) en
-`presentation/theme/grafito.dart`; `MediaQuery.of(context).disableAnimations` en
-`main.dart` y en las pantallas.
+**Dónde vive.** Cada app tiene su propio presupuesto en su tema: en Cuenta Clara,
+`Kids.micro` (160 ms), `Kids.page` (240 ms) y `Kids.celebration` (700 ms) en
+`apps/cuenta_clara/lib/presentation/theme/kids_theme.dart`; en Presente,
+`Campus.state` (180 ms), `Campus.ring` (400 ms) y `Campus.seal` (600 ms) en
+`apps/presente/lib/presentation/theme/campus_theme.dart`. En las dos,
+`MediaQuery.of(context).disableAnimations` en `main.dart` (o en las pantallas y
+widgets animados).
 
 **Cómo demostrarlo.** Activa "Quitar animaciones" en el teléfono y corre la app: las
 transiciones se vuelven instantáneas, porque la interfaz respeta una preferencia del
@@ -192,3 +212,36 @@ persistencia es sustituible y por eso hay pruebas con un repositorio en memoria.
 
 **Cómo demostrarlo.** En la presentación, enseña `session_state.dart` sin la
 pantalla: se entiende el juego completo sin ver un solo píxel. Eso es arquitectura.
+
+---
+
+## 13. El mismo código, dos públicos
+
+**Qué es.** Cuenta Clara y Presente comparten arquitectura, reglas de ingeniería y
+forma de verificarse, y aun así sus lenguajes visuales son **opuestos a
+propósito**: sticker luminoso y saturado contra documento de papel y tinta. El
+punto es que el diseño se deriva del público, no del gusto del desarrollador:
+
+- Un niño de preescolar no lee instrucciones, no tolera texto denso y necesita
+  confirmación inmediata y afectiva: por eso la mascota, la celebración, los
+  bordes de 3 px y el movimiento abundante.
+- El personal universitario espera densidad, jerarquía y una interfaz que no lo
+  trate como novato: por eso el papel, las reglas de 1 px, la tipografía serif y
+  el movimiento discreto.
+
+Lo que **no** cambia con el público, porque es ingeniería y no estética:
+prevención de error antes que mensaje de error, feedback que no depende de un solo
+canal, acciones destructivas reversibles, estado derivado y layout que sobrevive
+a la letra del sistema al 200%.
+
+**Dónde vive.** Los dos temas: `apps/cuenta_clara/lib/presentation/theme/kids_theme.dart`
+(clase `Kids`) y `apps/presente/lib/presentation/theme/campus_theme.dart` (clase
+`Campus`). Abajo de la piel, la arquitectura es la misma en las dos apps:
+`domain/` sin Flutter, estado fuera de la pantalla, `data/` solo donde hay frontera.
+
+**Cómo demostrarlo.** Pon las dos apps una junto a la otra: parecen proyectos
+distintos. Abre los dos temas: son estructuralmente iguales (superficies, tinta,
+acento, radios, movimiento, tipografía empaquetada) con valores distintos. Después
+abre `session.dart` y `attendance_summary.dart`: las reglas no saben nada del
+público. Esa separación — la piel cambia con el público, las reglas no — es la
+tesis de la práctica.

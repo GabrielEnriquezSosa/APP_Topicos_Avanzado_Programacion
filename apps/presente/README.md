@@ -1,7 +1,21 @@
 # Presente
 
-Registro de asistencia para el salón. Un toque cambia el estado de cada alumno y
-toda acción destructiva se puede deshacer.
+Registro de asistencia para el salón, **diseñado para personal y alumnos de
+universidad**. Un toque cambia el estado de cada alumno y toda acción destructiva
+se puede deshacer.
+
+## Público y lenguaje visual
+
+Un docente universitario espera densidad, jerarquía y una interfaz que no lo trate
+como novato. De ahí la firma visual de **documento**: papel cálido, tinta navy,
+burdeos para las acciones y latón para la identidad; títulos en **Playfair
+Display** y datos en **Inter**; bordes de 1 px y sin sombras (la única permitida
+vive en la barra inferior). La jerarquía se construye con tipografía y aire, no con
+adornos. El sello institucional y el anillo de progreso están dibujados en código
+con `CustomPainter`. Todos los valores viven en
+`lib/presentation/theme/campus_theme.dart` (clase `Campus`): **tokens propios de
+esta app, no compartidos con Cuenta Clara** — cada app tiene su público y su
+lenguaje visual.
 
 ## Qué demuestra
 
@@ -39,7 +53,8 @@ lib/
   domain/roster_repository.dart    interfaz de persistencia (Dart puro)
   data/roster_repository_prefs.dart  implementación con shared_preferences
   presentation/state/attendance_controller.dart  notifier + providers
-  presentation/theme/grafito.dart  los mismos tokens que Cuenta Clara
+  presentation/theme/campus_theme.dart  tokens del lenguaje visual (Campus)
+  presentation/widgets/            sello y anillo
   presentation/screens/            asistencia + hoja de alta
 test/domain/attendance_test.dart   reglas con repositorio falso
 ```
