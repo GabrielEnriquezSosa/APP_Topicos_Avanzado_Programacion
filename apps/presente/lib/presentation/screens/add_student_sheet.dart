@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../theme/grafito.dart';
+import '../theme/campus_theme.dart';
 
 /// Returns the trimmed name, or null when the teacher dismisses the sheet.
 /// Validation happens on submit, not on every keystroke: scolding someone while
@@ -9,10 +9,10 @@ Future<String?> showAddStudentSheet(BuildContext context) {
   return showModalBottomSheet<String>(
     context: context,
     isScrollControlled: true,
-    backgroundColor: Grafito.surface,
+    backgroundColor: Campus.surface,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(
-        top: Radius.circular(Grafito.radiusSheet),
+        top: Radius.circular(Campus.radiusSheet),
       ),
     ),
     builder: (_) => const _AddStudentSheet(),
@@ -49,10 +49,10 @@ class _AddStudentSheetState extends State<_AddStudentSheet> {
   Widget build(BuildContext context) {
     return Padding(
       padding: EdgeInsets.only(
-        left: Grafito.s24,
-        right: Grafito.s24,
-        top: Grafito.s12,
-        bottom: MediaQuery.of(context).viewInsets.bottom + Grafito.s24,
+        left: Campus.s24,
+        right: Campus.s24,
+        top: Campus.s12,
+        bottom: MediaQuery.of(context).viewInsets.bottom + Campus.s24,
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -63,27 +63,21 @@ class _AddStudentSheetState extends State<_AddStudentSheet> {
               width: 40,
               height: 4,
               decoration: BoxDecoration(
-                color: Grafito.borderStrong,
+                color: Campus.rule,
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
           ),
-          const SizedBox(height: Grafito.s24),
-          Text(
-            'Agregar alumno',
-            style: TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.w700,
-              letterSpacing: -0.4,
-              color: Grafito.ink,
-            ),
-          ),
-          const SizedBox(height: Grafito.s4),
+          const SizedBox(height: Campus.s24),
+          Text('NUEVO ALUMNO', style: label()),
+          const SizedBox(height: Campus.s4),
+          Text('Agregar alumno', style: displayStyle(size: 22)),
+          const SizedBox(height: Campus.s4),
           Text(
             'Se guarda en este dispositivo.',
-            style: TextStyle(fontSize: 12, color: Grafito.inkMuted),
+            style: TextStyle(fontSize: 12, color: Campus.inkSoft),
           ),
-          const SizedBox(height: Grafito.s24),
+          const SizedBox(height: Campus.s24),
           TextField(
             controller: _controller,
             autofocus: true,
@@ -93,55 +87,62 @@ class _AddStudentSheetState extends State<_AddStudentSheet> {
             onChanged: (_) {
               if (_error != null) setState(() => _error = null);
             },
-            style: const TextStyle(fontSize: 16, color: Grafito.ink),
-            cursorColor: Grafito.accent,
+            style: const TextStyle(
+              fontSize: 16,
+              color: Campus.ink,
+              fontFamily: Campus.sans,
+            ),
+            cursorColor: Campus.burgundy,
             decoration: InputDecoration(
               hintText: 'Nombre y apellido',
-              hintStyle: const TextStyle(color: Grafito.inkFaint, fontSize: 16),
+              hintStyle: const TextStyle(color: Campus.inkSoft, fontSize: 16),
               errorText: _error,
               filled: true,
-              fillColor: Grafito.canvas,
+              fillColor: Campus.paper,
               contentPadding: const EdgeInsets.symmetric(
-                horizontal: Grafito.s16,
-                vertical: Grafito.s16,
+                horizontal: Campus.s16,
+                vertical: Campus.s16,
               ),
               enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(Grafito.radiusKey),
-                borderSide: const BorderSide(color: Grafito.border),
+                borderRadius: BorderRadius.circular(Campus.radiusCard),
+                borderSide: const BorderSide(color: Campus.rule),
               ),
               focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(Grafito.radiusKey),
-                borderSide: const BorderSide(color: Grafito.accent, width: 1.5),
+                borderRadius: BorderRadius.circular(Campus.radiusCard),
+                borderSide: const BorderSide(
+                  color: Campus.burgundy,
+                  width: 1.5,
+                ),
               ),
               errorBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(Grafito.radiusKey),
-                borderSide: const BorderSide(color: Grafito.danger),
+                borderRadius: BorderRadius.circular(Campus.radiusCard),
+                borderSide: const BorderSide(color: Campus.danger),
               ),
               focusedErrorBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(Grafito.radiusKey),
-                borderSide: const BorderSide(color: Grafito.danger, width: 1.5),
+                borderRadius: BorderRadius.circular(Campus.radiusCard),
+                borderSide: const BorderSide(color: Campus.danger, width: 1.5),
               ),
               errorStyle: const TextStyle(
-                color: Grafito.danger,
+                color: Campus.danger,
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
               ),
             ),
           ),
-          const SizedBox(height: Grafito.s24),
+          const SizedBox(height: Campus.s24),
           SizedBox(
             height: 54,
             width: double.infinity,
             child: FilledButton(
               onPressed: _submit,
               style: FilledButton.styleFrom(
-                backgroundColor: Grafito.accent,
-                foregroundColor: Grafito.accentInk,
+                backgroundColor: Campus.burgundy,
+                foregroundColor: Campus.surface,
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(Grafito.radiusKey),
+                  borderRadius: BorderRadius.circular(Campus.radiusCard),
                 ),
                 textStyle: const TextStyle(
-                          fontFamily: Grafito.sans,
+                  fontFamily: Campus.sans,
                   fontSize: 15,
                   fontWeight: FontWeight.w700,
                 ),

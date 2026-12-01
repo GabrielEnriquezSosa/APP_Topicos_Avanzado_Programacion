@@ -5,7 +5,7 @@ import 'package:presente/domain/roster_repository.dart';
 import 'package:presente/domain/student.dart';
 import 'package:presente/presentation/screens/attendance_screen.dart';
 import 'package:presente/presentation/state/attendance_controller.dart';
-import 'package:presente/presentation/theme/grafito.dart';
+import 'package:presente/presentation/theme/campus_theme.dart';
 
 /// A layout that only works on a wide window is not finished. These tests run
 /// the screen on a 390x844 surface (a common Android phone) and again with the
@@ -37,7 +37,7 @@ Widget _app({required List<Student> roster, required double scale}) {
     ],
     child: MaterialApp(
       debugShowCheckedModeBanner: false,
-      theme: grafitoTheme(),
+      theme: campusTheme(),
       builder: (context, child) => MediaQuery(
         data: MediaQuery.of(context)
             .copyWith(textScaler: TextScaler.linear(scale)),

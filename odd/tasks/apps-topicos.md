@@ -13,6 +13,8 @@ Equipo: 4 o más. Fecha: mañana.
 - **S6** — "aver yo creo que podemos hacer eso y no falta recortarlo, son cosas basicas": alcance completo de tres pantallas por app, sin extras fuera del plan base.
 - **S7** — App 1 **Cuenta Clara**: entrenador de suma, resta, multiplicación y división (no calculadora). App 2 **Presente**: registro de asistencia.
 - **S8** — "puedes hacerlo con arquitectura limpia para mejor legibilidad?": reestructurar las dos apps en capas con dirección de dependencia hacia adentro, sin cambiar comportamiento observable.
+- **S9** — "aver en la app de las cuenta clara( aunque son operaciones aritmeticas), la interfaz parece muy sobria vamos a hacer algo cambia el diseño para una app infantil como si fuera dirigida a un preescolar teniendo animaciones, imagenes, y colores para ese tipo de publico que son niños de preescolar, que sean faciles de utilizar"
+- **S10** — "para el otro proyecto de los alumnos tambien cambia el diseño por algo mas universitario, osea que la tematica sea para universidades o escuelas de toda categoria, por lo que un diseño elegante, profesional, teniendo animaciones e imagenes adecuados a ese ambito"
 
 ## Decisiones de ingeniería
 
@@ -25,6 +27,10 @@ Equipo: 4 o más. Fecha: mañana.
 - **D7** — Sin red en ninguna de las dos apps. Cero peticiones HTTP: la demo no puede fallar por wifi.
 - **D8** — Arquitectura en tres capas: `domain/` (Dart puro, sin Flutter ni plugins), `data/` (solo donde existe una frontera real de persistencia), `presentation/` (pantallas, widgets y notifiers). El `Notifier` de Riverpod es el caso de uso: no se crean clases `UseCase` de una línea. La inversión de dependencias se aplica en la persistencia de Presente, que es la única frontera real.
 - **D9** — El refactor de S8 no cambia comportamiento: se verifica con `flutter analyze` limpio en ambas apps, arranque en web y prueba del ciclo de estados.
+- **D10** — Las dos apps dejan de compartir lenguaje visual (S9, S10). Cuenta Clara pasa a **preescolar**: fondo luminoso, paleta saturada (sol, coral, pasto, uva), tipografía redondeada Baloo 2, tarjetas con sombra sólida, mascota que reacciona y movimiento abundante. Presente pasa a **universitario**: papel cálido, tinta navy, burdeos y latón, títulos en Playfair Display, sello institucional y movimiento discreto. Los tokens de cada app viven en su propio `presentation/theme/`.
+- **D11** — Las ilustraciones se dibujan en código con `CustomPainter` en vez de empacar imágenes: cero red, escalan a cualquier densidad y no hay licencias de por medio.
+- **D12** — Fuentes empaquetadas por app: Baloo 2 en Cuenta Clara; Playfair Display + Inter en Presente. Sigue sin haber `google_fonts` en runtime.
+- **D13** — El rediseño es de piel, no de comportamiento: las reglas, la máquina de estados y la persistencia no cambian, y las pruebas existentes deben seguir pasando.
 
 ## Tasks
 
@@ -41,6 +47,9 @@ Equipo: 4 o más. Fecha: mañana.
 | T9 | Cuenta Clara: reestructurar en `domain/` + `presentation/` sin cambiar comportamiento | S8, D8 | `apps/cuenta_clara/lib/` | sí |
 | T10 | Presente: reestructurar en `domain/` + `data/` + `presentation/` sin cambiar comportamiento | S8, D8 | `apps/presente/lib/` | sí |
 | T11 | Verificar refactor: analyze limpio, build web y prueba de reglas de dominio | S8, D9 | — | — |
+| T12 | Rediseño preescolar de Cuenta Clara: paleta, Baloo 2, mascota, estrellas y teclas animadas | S9, D10, D11, D12 | `apps/cuenta_clara/lib/` | sí |
+| T13 | Rediseño universitario de Presente: papel, navy/burdeos/latón, Playfair, sello y transiciones discretas | S10, D10, D11, D12 | `apps/presente/lib/` | sí |
+| T14 | Verificar rediseño: analyze, pruebas, build y captura en dispositivo | S9, S10, D13 | — | sí |
 
 ## Log
 
@@ -51,3 +60,4 @@ Equipo: 4 o más. Fecha: mañana.
 - **L5** — "material 3 siento que es muy simple y general..." → D4, D5.
 - **L6** — "aver yo creo que podemos hacer eso y no falta recortarlo, son cosas basicas" → S6: se mantiene el alcance de tres pantallas; no se agregan extras.
 - **L7** — "puedes hacerlo con arquitectura limpia para mejor legibilidad?" → S8, D8, D9: tres capas con dependencias hacia adentro, sin clases `UseCase` de una línea; el refactor no cambia comportamiento.
+- **L8** — "aver en la app de las cuenta clara( aunque son operaciones aritmeticas), la interfaz parece muy sobria vamos a hacer algo cambia el diseño para una app infantil como si fuera dirigida a un preescolar teniendo animaciones, imagenes, y colores para ese tipo de publico que son niños de preescolar, que sean faciles de utilizar, para el otro proyecto de los alumnos tambien cambia el diseño por algo mas universitario, osea que la tematica sea para universidades o escuelas de toda categoria, por lo que un diseño elegante, profesional, teniendo animaciones e imagenes adecuados a ese ambito" → S9, S10, D10-D13. Se abandona el lenguaje visual único: cada app tiene su público y su paleta.

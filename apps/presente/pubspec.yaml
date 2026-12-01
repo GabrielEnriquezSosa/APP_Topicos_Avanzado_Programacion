@@ -23,6 +23,6 @@ flutter:
     - family: Inter
       fonts:
         - asset: assets/fonts/Inter.ttf
-    - family: JetBrainsMono
+    - family: PlayfairDisplay
       fonts:
-        - asset: assets/fonts/JetBrainsMono.ttf
+        - asset: assets/fonts/PlayfairDisplay.ttf

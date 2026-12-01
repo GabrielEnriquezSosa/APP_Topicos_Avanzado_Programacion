@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../theme/grafito.dart';
+import '../theme/campus_theme.dart';
 import '../../domain/attendance_summary.dart';
 import '../../domain/student.dart';
 import '../state/attendance_controller.dart';
+import '../widgets/crest.dart';
+import '../widgets/progress_ring.dart';
 import 'add_student_sheet.dart';
 
 const List<String> _weekdays = [
@@ -47,14 +49,10 @@ String _initials(String name) {
   return '${parts[0].substring(0, 1)}${parts[1].substring(0, 1)}'.toUpperCase();
 }
 
-({Color color, IconData icon}) _statusVisual(AttendanceStatus status) {
-  if (status == AttendanceStatus.present) {
-    return (color: Grafito.success, icon: Icons.check_circle_rounded);
-  }
-  if (status == AttendanceStatus.late) {
-    return (color: Grafito.warning, icon: Icons.schedule_rounded);
-  }
-  return (color: Grafito.inkFaint, icon: Icons.remove_circle_outline_rounded);
+Color _statusColor(AttendanceStatus status) {
+  if (status == AttendanceStatus.present) return Campus.success;
+  if (status == AttendanceStatus.late) return Campus.warning;
+  return Campus.inkSoft;
 }
 
 void _showUndo(BuildContext context, String message, VoidCallback onUndo) {
@@ -64,27 +62,28 @@ void _showUndo(BuildContext context, String message, VoidCallback onUndo) {
       SnackBar(
         content: Text(
           message,
-          style: const TextStyle(fontSize: 13.5, color: Grafito.ink),
+          style: const TextStyle(fontSize: 13.5, color: Campus.ink),
         ),
-        backgroundColor: Grafito.raised,
+        backgroundColor: Campus.surface,
         behavior: SnackBarBehavior.floating,
-        margin: const EdgeInsets.all(Grafito.s16),
+        margin: const EdgeInsets.all(Campus.s16),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-          side: const BorderSide(color: Grafito.border),
+          borderRadius: BorderRadius.circular(Campus.radiusCard),
+          side: const BorderSide(color: Campus.rule),
         ),
         duration: const Duration(seconds: 4),
         action: SnackBarAction(
           label: 'Deshacer',
-          textColor: Grafito.accent,
+          textColor: Campus.burgundy,
           onPressed: onUndo,
         ),
       ),
     );
 }
 
-/// The single screen of Presente: summary on top, roster below, bulk action at
-/// the bottom. Every destructive move is reversible instead of confirmed.
+/// The single screen of Presente: crest and date up top, the day summary, the
+/// roster, and the bulk action at the bottom. Every destructive move is
+/// reversible instead of confirmed.
 class AttendanceScreen extends ConsumerWidget {
   const AttendanceScreen({super.key});
 
@@ -94,6 +93,7 @@ class AttendanceScreen extends ConsumerWidget {
     final summary = ref.watch(attendanceSummaryProvider);
     final roster = rosterAsync.valueOrNull ?? const <Student>[];
     final notifier = ref.read(attendanceProvider.notifier);
+    final instant = MediaQuery.of(context).disableAnimations;
 
     Future<void> openAddSheet() async {
       final before = notifier.snapshot();
@@ -105,164 +105,166 @@ class AttendanceScreen extends ConsumerWidget {
     }
 
     return Scaffold(
-      body: Stack(
-        children: [
-          const GrafitoGlow(alignment: Alignment(0, -1.3)),
-          SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(
-                Grafito.s16,
-                Grafito.s8,
-                Grafito.s16,
-                0,
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(
+            Campus.s16,
+            Campus.s12,
+            Campus.s16,
+            0,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _Header(
+                onAdd: openAddSheet,
+                complete: summary.isComplete,
+                instant: instant,
               ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _Header(onAdd: openAddSheet),
-                  const SizedBox(height: Grafito.s16),
-                  _SummaryCard(summary: summary),
-                  const SizedBox(height: Grafito.s16),
-                  Expanded(
-                    child: rosterAsync.when(
-                      loading: () => const Center(
-                        child: SizedBox(
-                          width: 22,
-                          height: 22,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2.2,
-                            valueColor: AlwaysStoppedAnimation<Color>(
-                              Grafito.accent,
-                            ),
-                          ),
+              const SizedBox(height: Campus.s16),
+              _SummaryCard(summary: summary, instant: instant),
+              // The brass line under the summary: it appears when every
+              // student is marked, over the seal duration.
+              AnimatedContainer(
+                duration: instant ? Duration.zero : Campus.seal,
+                height: 1,
+                color: summary.isComplete
+                    ? Campus.brass
+                    : Campus.brass.withValues(alpha: 0),
+              ),
+              const SizedBox(height: Campus.s8),
+              Expanded(
+                child: rosterAsync.when(
+                  loading: () => const Center(
+                    child: SizedBox(
+                      width: 22,
+                      height: 22,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2.2,
+                        valueColor: AlwaysStoppedAnimation<Color>(
+                          Campus.burgundy,
                         ),
                       ),
-                      error: (error, _) => _ErrorState(message: '$error'),
-                      data: (students) {
-                        if (students.isEmpty) {
-                          return _EmptyRoster(onAdd: openAddSheet);
-                        }
-                        return _Roster(
-                          students: students,
-                          onCycle: (student) {
-                            HapticFeedback.selectionClick();
-                            notifier.cycleStatus(student.id);
-                          },
-                          onRemove: (student) {
-                            final before = notifier.snapshot();
-                            notifier.remove(student.id);
-                            _showUndo(
-                              context,
-                              '${student.name} salió de la lista',
-                              () => notifier.restore(before),
-                            );
-                          },
-                        );
-                      },
                     ),
                   ),
-                  const SizedBox(height: Grafito.s12),
-                  _BottomBar(
-                    enabled: roster.isNotEmpty,
-                    complete: summary.isComplete,
-                    onMarkAll: () {
-                      HapticFeedback.mediumImpact();
-                      final before = notifier.markAll(AttendanceStatus.present);
-                      _showUndo(
-                        context,
-                        'Todos marcados como presentes',
-                        () => notifier.restore(before),
-                      );
-                    },
-                    onReset: () {
-                      HapticFeedback.mediumImpact();
-                      final before = notifier.markAll(AttendanceStatus.absent);
-                      _showUndo(
-                        context,
-                        'Asistencia reiniciada',
-                        () => notifier.restore(before),
-                      );
-                    },
-                  ),
-                  const SizedBox(height: Grafito.s12),
-                ],
+                  error: (error, _) => _ErrorState(message: '$error'),
+                  data: (students) {
+                    if (students.isEmpty) {
+                      return _EmptyRoster(onAdd: openAddSheet);
+                    }
+                    return _Roster(
+                      students: students,
+                      instant: instant,
+                      onCycle: (student) {
+                        HapticFeedback.selectionClick();
+                        notifier.cycleStatus(student.id);
+                      },
+                      onRemove: (student) {
+                        final before = notifier.snapshot();
+                        notifier.remove(student.id);
+                        _showUndo(
+                          context,
+                          '${student.name} salió de la lista',
+                          () => notifier.restore(before),
+                        );
+                      },
+                    );
+                  },
+                ),
               ),
-            ),
+              const SizedBox(height: Campus.s12),
+              _BottomBar(
+                enabled: roster.isNotEmpty,
+                complete: summary.isComplete,
+                onMarkAll: () {
+                  HapticFeedback.mediumImpact();
+                  final before = notifier.markAll(AttendanceStatus.present);
+                  _showUndo(
+                    context,
+                    'Todos marcados como presentes',
+                    () => notifier.restore(before),
+                  );
+                },
+                onReset: () {
+                  HapticFeedback.mediumImpact();
+                  final before = notifier.markAll(AttendanceStatus.absent);
+                  _showUndo(
+                    context,
+                    'Asistencia reiniciada',
+                    () => notifier.restore(before),
+                  );
+                },
+              ),
+              const SizedBox(height: Campus.s12),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
 }
 
+/// Institutional masthead: seal, small-caps eyebrow, serif wordmark and the
+/// date in serif italic. The add button is a thin outlined square.
 class _Header extends StatelessWidget {
-  const _Header({required this.onAdd});
+  const _Header({
+    required this.onAdd,
+    required this.complete,
+    required this.instant,
+  });
 
   final Future<void> Function() onAdd;
+  final bool complete;
+  final bool instant;
 
   @override
   Widget build(BuildContext context) {
     return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.center,
       children: [
+        CrestShimmer(enabled: complete, size: 40),
+        const SizedBox(width: Campus.s12),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                children: [
-                  Container(
-                    width: 8,
-                    height: 8,
-                    decoration: const BoxDecoration(
-                      color: Grafito.accent,
-                      shape: BoxShape.circle,
-                    ),
-                  ),
-                  const SizedBox(width: Grafito.s8),
-                  Text(
-                    'PRESENTE',
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 3,
-                      color: Grafito.inkMuted,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: Grafito.s8),
+              Text('REGISTRO DE ASISTENCIA', style: label()),
+              const SizedBox(height: 2),
+              Text('PRESENTE', style: displayStyle()),
+              const SizedBox(height: 2),
               Text(
                 _todayLabel(),
-                style: TextStyle(
-                  fontSize: 13,
-                  color: Grafito.inkFaint,
-                  letterSpacing: -0.1,
+                style: displayStyle(
+                  size: 13,
+                  color: Campus.inkSoft,
+                  fontStyle: FontStyle.italic,
+                  height: 1.2,
                 ),
               ),
             ],
           ),
         ),
+        const SizedBox(width: Campus.s12),
         Semantics(
           button: true,
           label: 'Agregar alumno',
           child: Material(
-            color: Grafito.surface,
-            borderRadius: BorderRadius.circular(12),
+            color: Campus.surface,
+            borderRadius: BorderRadius.circular(Campus.radiusCard),
             child: InkWell(
               onTap: onAdd,
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(Campus.radiusCard),
               child: Container(
                 width: 42,
                 height: 42,
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: Grafito.border),
+                  borderRadius: BorderRadius.circular(Campus.radiusCard),
+                  border: Border.all(color: Campus.rule),
                 ),
                 child: const Icon(
                   Icons.person_add_alt_1_rounded,
                   size: 19,
-                  color: Grafito.inkMuted,
+                  color: Campus.inkSoft,
                 ),
               ),
             ),
@@ -273,80 +275,83 @@ class _Header extends StatelessWidget {
   }
 }
 
+/// The day at a glance: determinate ring, three counts in tabular figures and
+/// the distribution bar, all separated from the roster by a 1px rule.
 class _SummaryCard extends StatelessWidget {
-  const _SummaryCard({required this.summary});
+  const _SummaryCard({required this.summary, required this.instant});
 
   final AttendanceSummary summary;
+  final bool instant;
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(Grafito.s16),
+      padding: const EdgeInsets.all(Campus.s16),
       decoration: BoxDecoration(
-        color: Grafito.surface,
-        borderRadius: BorderRadius.circular(Grafito.radiusCard),
-        border: Border.all(color: Grafito.border),
+        color: Campus.surface,
+        borderRadius: BorderRadius.circular(Campus.radiusCard),
+        border: Border.all(color: Campus.rule),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Row(
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: _StatItem(
-                  label: 'PRESENTES',
+          ProgressRing(marked: summary.marked, total: summary.total),
+          const SizedBox(width: Campus.s16),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _StatItem(
+                  text: 'PRESENTES',
                   value: summary.present,
-                  color: Grafito.success,
+                  color: Campus.success,
                 ),
-              ),
-              Expanded(
-                child: _StatItem(
-                  label: 'RETARDOS',
+                const SizedBox(height: Campus.s8),
+                _StatItem(
+                  text: 'RETARDOS',
                   value: summary.late,
-                  color: Grafito.warning,
+                  color: Campus.warning,
                 ),
-              ),
-              Expanded(
-                child: _StatItem(
-                  label: 'AUSENTES',
+                const SizedBox(height: Campus.s8),
+                _StatItem(
+                  text: 'AUSENTES',
                   value: summary.absent,
-                  color: Grafito.inkMuted,
+                  color: Campus.inkSoft,
                 ),
-              ),
-            ],
-          ),
-          const SizedBox(height: Grafito.s16),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(3),
-            child: SizedBox(
-              height: 6,
-              child: Row(
-                children: [
-                  if (summary.present > 0)
-                    Expanded(
-                      flex: summary.present,
-                      child: Container(color: Grafito.success),
+                const SizedBox(height: Campus.s12),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(2),
+                  child: SizedBox(
+                    height: 3,
+                    child: Row(
+                      children: [
+                        if (summary.present > 0)
+                          Expanded(
+                            flex: summary.present,
+                            child: Container(color: Campus.success),
+                          ),
+                        if (summary.late > 0)
+                          Expanded(
+                            flex: summary.late,
+                            child: Container(color: Campus.warning),
+                          ),
+                        if (summary.absent > 0)
+                          Expanded(
+                            flex: summary.absent,
+                            child: Container(color: Campus.rule),
+                          ),
+                      ],
                     ),
-                  if (summary.late > 0)
-                    Expanded(
-                      flex: summary.late,
-                      child: Container(color: Grafito.warning),
-                    ),
-                  if (summary.absent > 0)
-                    Expanded(
-                      flex: summary.absent,
-                      child: Container(color: Grafito.border),
-                    ),
-                ],
-              ),
+                  ),
+                ),
+                const SizedBox(height: Campus.s8),
+                Text(
+                  summary.total == 0
+                      ? 'Sin alumnos en la lista'
+                      : '${summary.marked} de ${summary.total} marcados',
+                  style: TextStyle(fontSize: 11.5, color: Campus.inkSoft),
+                ),
+              ],
             ),
-          ),
-          const SizedBox(height: Grafito.s8),
-          Text(
-            summary.total == 0
-                ? 'Sin alumnos en la lista'
-                : '${summary.marked} de ${summary.total} marcados',
-            style: TextStyle(fontSize: 11.5, color: Grafito.inkFaint),
           ),
         ],
       ),
@@ -356,31 +361,31 @@ class _SummaryCard extends StatelessWidget {
 
 class _StatItem extends StatelessWidget {
   const _StatItem({
-    required this.label,
+    required this.text,
     required this.value,
     required this.color,
   });
 
-  final String label;
+  final String text;
   final int value;
   final Color color;
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    // Ledger line: label left, count right. Three columns next to the ring do
+    // not fit a narrow phone, and a wrapped label reads as a glitch.
+    return Row(
       children: [
-        Text(
-          '$value',
-          style: monoText(
-            size: 28,
-            weight: FontWeight.w700,
-            color: color,
-            letterSpacing: -1.2,
+        Expanded(
+          child: Text(
+            text,
+            style: label(),
+            softWrap: false,
+            overflow: TextOverflow.ellipsis,
           ),
         ),
-        const SizedBox(height: 2),
-        Text(label, style: overline()),
+        const SizedBox(width: Campus.s8),
+        Text('$value', style: dataStyle(size: 18, color: color)),
       ],
     );
   }
@@ -389,20 +394,22 @@ class _StatItem extends StatelessWidget {
 class _Roster extends StatelessWidget {
   const _Roster({
     required this.students,
+    required this.instant,
     required this.onCycle,
     required this.onRemove,
   });
 
   final List<Student> students;
+  final bool instant;
   final void Function(Student) onCycle;
   final void Function(Student) onRemove;
 
   @override
   Widget build(BuildContext context) {
     return ListView.separated(
-      padding: const EdgeInsets.only(bottom: Grafito.s8),
+      padding: const EdgeInsets.only(bottom: Campus.s8),
       itemCount: students.length,
-      separatorBuilder: (_, _) => const SizedBox(height: Grafito.s8),
+      separatorBuilder: (_, _) => const SizedBox(height: Campus.s8),
       itemBuilder: (context, index) {
         final student = students[index];
         return Dismissible(
@@ -411,59 +418,70 @@ class _Roster extends StatelessWidget {
           onDismissed: (_) => onRemove(student),
           background: Container(
             alignment: Alignment.centerRight,
-            padding: const EdgeInsets.only(right: Grafito.s24),
+            padding: const EdgeInsets.only(right: Campus.s24),
             decoration: BoxDecoration(
-              color: Grafito.danger.withValues(alpha: 0.14),
-              borderRadius: BorderRadius.circular(Grafito.radiusKey),
-              border: Border.all(color: Grafito.danger.withValues(alpha: 0.4)),
+              color: Campus.danger.withValues(alpha: 0.14),
+              borderRadius: BorderRadius.circular(Campus.radiusRow),
+              border: Border.all(color: Campus.danger.withValues(alpha: 0.4)),
             ),
             child: const Icon(
               Icons.delete_outline_rounded,
-              color: Grafito.danger,
+              color: Campus.danger,
               size: 20,
             ),
           ),
-          child: _StudentRow(student: student, onTap: () => onCycle(student)),
+          child: _StudentRow(
+            student: student,
+            instant: instant,
+            onTap: () => onCycle(student),
+          ),
         );
       },
     );
   }
 }
 
+/// One student: avatar tinted with the status colour at 12% alpha, name in
+/// Inter 600, and an outlined status pill (dot + 11.5 label) that never reads
+/// as a button. The border and the pill cross-fade over 180ms.
 class _StudentRow extends StatelessWidget {
-  const _StudentRow({required this.student, required this.onTap});
+  const _StudentRow({
+    required this.student,
+    required this.instant,
+    required this.onTap,
+  });
 
   final Student student;
+  final bool instant;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final visual = _statusVisual(student.status);
-    final isPresent = student.status == AttendanceStatus.present;
+    final color = _statusColor(student.status);
+    final borderColor = student.status == AttendanceStatus.absent
+        ? Campus.rule
+        : color.withValues(alpha: 0.35);
+    final duration = instant ? Duration.zero : Campus.state;
 
     return Semantics(
       button: true,
       label:
           '${student.name}, ${student.status.label}. Toca para cambiar el estado.',
       child: Material(
-        color: Grafito.surface,
-        borderRadius: BorderRadius.circular(Grafito.radiusKey),
+        color: Campus.surface,
+        borderRadius: BorderRadius.circular(Campus.radiusRow),
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(Grafito.radiusKey),
+          borderRadius: BorderRadius.circular(Campus.radiusRow),
           child: AnimatedContainer(
-            duration: Grafito.quick,
+            duration: duration,
             padding: const EdgeInsets.symmetric(
-              horizontal: Grafito.s12,
-              vertical: Grafito.s12,
+              horizontal: Campus.s12,
+              vertical: Campus.s12,
             ),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(Grafito.radiusKey),
-              border: Border.all(
-                color: isPresent
-                    ? Grafito.success.withValues(alpha: 0.35)
-                    : Grafito.border,
-              ),
+              borderRadius: BorderRadius.circular(Campus.radiusRow),
+              border: Border.all(color: borderColor),
             ),
             child: Row(
               children: [
@@ -472,48 +490,56 @@ class _StudentRow extends StatelessWidget {
                   height: 40,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    color: visual.color.withValues(alpha: 0.12),
+                    color: color.withValues(alpha: 0.12),
                     shape: BoxShape.circle,
                   ),
                   child: Text(
                     _initials(student.name),
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
-                      color: visual.color,
-                      letterSpacing: 0.2,
+                    style: dataStyle(
+                      size: 13,
+                      color: color,
+                    ).copyWith(letterSpacing: 0.2),
+                  ),
+                ),
+                const SizedBox(width: Campus.s12),
+                Expanded(
+                  child: Text(
+                    student.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontFamily: Campus.sans,
+                      fontSize: 14.5,
+                      fontWeight: FontWeight.w600,
+                      color: Campus.ink,
+                      letterSpacing: -0.2,
                     ),
                   ),
                 ),
-                const SizedBox(width: Grafito.s12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        student.name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: 14.5,
-                          fontWeight: FontWeight.w600,
-                          color: Grafito.ink,
-                          letterSpacing: -0.2,
+                const SizedBox(width: Campus.s8),
+                // Fade + 4px vertical slide, 180ms, linear: no bounce, no
+                // scale. The dot keeps it from reading as a button.
+                AnimatedSwitcher(
+                  duration: duration,
+                  switchInCurve: Curves.linear,
+                  switchOutCurve: Curves.linear,
+                  transitionBuilder: (child, animation) {
+                    return FadeTransition(
+                      opacity: animation,
+                      child: AnimatedBuilder(
+                        animation: animation,
+                        builder: (context, _) => Transform.translate(
+                          offset: Offset(0, 4 * (1 - animation.value)),
+                          child: child,
                         ),
                       ),
-                      const SizedBox(height: 2),
-                      Text(
-                        student.status.label,
-                        style: TextStyle(
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w500,
-                          color: visual.color,
-                        ),
-                      ),
-                    ],
+                    );
+                  },
+                  child: _StatusPill(
+                    key: ValueKey(student.status),
+                    status: student.status,
                   ),
                 ),
-                Icon(visual.icon, size: 20, color: visual.color),
               ],
             ),
           ),
@@ -523,6 +549,46 @@ class _StudentRow extends StatelessWidget {
   }
 }
 
+class _StatusPill extends StatelessWidget {
+  const _StatusPill({super.key, required this.status});
+
+  final AttendanceStatus status;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = _statusColor(status);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: Campus.s8, vertical: 3),
+      decoration: BoxDecoration(
+        color: Campus.surface,
+        borderRadius: BorderRadius.circular(Campus.radiusPill),
+        border: Border.all(color: color.withValues(alpha: 0.55)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 6,
+            height: 6,
+            decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+          ),
+          const SizedBox(width: 5),
+          Text(
+            status.label,
+            style: TextStyle(
+              fontSize: 11.5,
+              fontWeight: FontWeight.w600,
+              color: color,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Burgundy primary action plus an outlined square reset. This is the only
+/// place allowed a (very soft) shadow.
 class _BottomBar extends StatelessWidget {
   const _BottomBar({
     required this.enabled,
@@ -538,61 +604,77 @@ class _BottomBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Expanded(
-          child: SizedBox(
-            height: 54,
-            child: FilledButton.icon(
-              onPressed: enabled ? onMarkAll : null,
-              icon: Icon(
-                complete ? Icons.done_all_rounded : Icons.groups_rounded,
-                size: 18,
-              ),
-              label: Text(complete ? 'Todos presentes' : 'Marcar presentes'),
-              style: FilledButton.styleFrom(
-                backgroundColor: Grafito.accent,
-                foregroundColor: Grafito.accentInk,
-                disabledBackgroundColor: Grafito.raised,
-                disabledForegroundColor: Grafito.inkFaint,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(Grafito.radiusKey),
+    return Container(
+      decoration: BoxDecoration(
+        color: Campus.paper,
+        boxShadow: [
+          BoxShadow(
+            color: Campus.ink.withValues(alpha: 0.06),
+            blurRadius: 16,
+            offset: const Offset(0, -6),
+          ),
+        ],
+      ),
+      padding: const EdgeInsets.only(top: Campus.s12),
+      child: Row(
+        children: [
+          Expanded(
+            child: SizedBox(
+              height: 54,
+              child: FilledButton.icon(
+                onPressed: enabled ? onMarkAll : null,
+                icon: Icon(
+                  complete ? Icons.done_all_rounded : Icons.groups_rounded,
+                  size: 18,
                 ),
-                textStyle: const TextStyle(
-                          fontFamily: Grafito.sans,
-                  fontSize: 14.5,
-                  fontWeight: FontWeight.w700,
+                label: Text(complete ? 'Todos presentes' : 'Marcar presentes'),
+                style: FilledButton.styleFrom(
+                  backgroundColor: Campus.burgundy,
+                  foregroundColor: Campus.surface,
+                  disabledBackgroundColor: Campus.rule,
+                  disabledForegroundColor: Campus.inkSoft,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(Campus.radiusCard),
+                  ),
+                  textStyle: const TextStyle(
+                    fontFamily: Campus.sans,
+                    fontSize: 14.5,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
             ),
           ),
-        ),
-        const SizedBox(width: Grafito.s12),
-        Semantics(
-          button: true,
-          label: 'Reiniciar asistencia',
-          child: SizedBox(
-            width: 54,
-            height: 54,
-            child: OutlinedButton(
-              onPressed: enabled ? onReset : null,
-              style: OutlinedButton.styleFrom(
-                padding: EdgeInsets.zero,
-                foregroundColor: Grafito.inkMuted,
-                side: const BorderSide(color: Grafito.border),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(Grafito.radiusKey),
+          const SizedBox(width: Campus.s12),
+          Semantics(
+            button: true,
+            label: 'Reiniciar asistencia',
+            child: SizedBox(
+              width: 54,
+              height: 54,
+              child: OutlinedButton(
+                onPressed: enabled ? onReset : null,
+                style: OutlinedButton.styleFrom(
+                  padding: EdgeInsets.zero,
+                  foregroundColor: Campus.inkSoft,
+                  side: const BorderSide(color: Campus.rule),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(Campus.radiusCard),
+                  ),
                 ),
+                child: const Icon(Icons.refresh_rounded, size: 20),
               ),
-              child: const Icon(Icons.refresh_rounded, size: 20),
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
 
+/// Faded seal behind a serif heading and a text button. Scrollable so the
+/// empty state survives a 200% system font instead of overflowing the body,
+/// while still centring when there is room.
 class _EmptyRoster extends StatelessWidget {
   const _EmptyRoster({required this.onAdd});
 
@@ -600,47 +682,48 @@ class _EmptyRoster extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Scrollable so the empty state survives a 200% system font instead of
-    // overflowing the body, while still centring when there is room.
     return LayoutBuilder(
       builder: (context, constraints) => SingleChildScrollView(
         child: ConstrainedBox(
           constraints: BoxConstraints(minHeight: constraints.maxHeight),
           child: Center(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
+            child: Stack(
+              alignment: Alignment.center,
               children: [
-                Icon(
-                  Icons.groups_2_outlined,
-                  size: 44,
-                  color: Grafito.inkFaint.withValues(alpha: 0.7),
+                IgnorePointer(
+                  child: Opacity(opacity: 0.08, child: CampusCrest(size: 210)),
                 ),
-                const SizedBox(height: Grafito.s16),
-                const Text(
-                  'La lista está vacía',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
-                    color: Grafito.ink,
-                  ),
-                ),
-                const SizedBox(height: Grafito.s8),
-                Text(
-                  'Agrega al primer alumno para\nempezar a pasar lista.',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 13,
-                    height: 1.5,
-                    color: Grafito.inkMuted,
-                  ),
-                ),
-                const SizedBox(height: Grafito.s24),
-                TextButton(
-                  onPressed: onAdd,
-                  style: TextButton.styleFrom(foregroundColor: Grafito.accent),
-                  child: const Text(
-                    'Agregar alumno',
-                    style: TextStyle(fontWeight: FontWeight.w600),
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: Campus.s24),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text('La lista está vacía', style: displayStyle()),
+                      const SizedBox(height: Campus.s8),
+                      Text(
+                        'Agrega al primer alumno para\nempezar a pasar lista.',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 13,
+                          height: 1.5,
+                          color: Campus.inkSoft,
+                        ),
+                      ),
+                      const SizedBox(height: Campus.s24),
+                      TextButton(
+                        onPressed: onAdd,
+                        style: TextButton.styleFrom(
+                          foregroundColor: Campus.burgundy,
+                        ),
+                        child: const Text(
+                          'Agregar alumno',
+                          style: TextStyle(
+                            fontWeight: FontWeight.w600,
+                            fontFamily: Campus.sans,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ],
@@ -666,24 +749,25 @@ class _ErrorState extends StatelessWidget {
           const Icon(
             Icons.error_outline_rounded,
             size: 32,
-            color: Grafito.danger,
+            color: Campus.danger,
           ),
-          const SizedBox(height: Grafito.s12),
+          const SizedBox(height: Campus.s12),
           Text(
             'No se pudo cargar la lista',
-            style: TextStyle(
+            style: const TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.w600,
-              color: Grafito.ink,
+              color: Campus.ink,
+              fontFamily: Campus.sans,
             ),
           ),
-          const SizedBox(height: Grafito.s4),
+          const SizedBox(height: Campus.s4),
           Text(
             message,
             textAlign: TextAlign.center,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: TextStyle(fontSize: 12, color: Grafito.inkFaint),
+            style: TextStyle(fontSize: 12, color: Campus.inkSoft),
           ),
         ],
       ),
