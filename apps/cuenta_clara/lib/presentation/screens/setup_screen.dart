@@ -2,15 +2,36 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../theme/grafito.dart';
 import '../../domain/session.dart';
 import '../state/session_controller.dart';
+import '../theme/kids_theme.dart';
+import '../widgets/press_bounce.dart';
 
-/// Screen 1 of 3: configure the session.
+/// Screen 1 of 3: choose what to play.
 ///
-/// The primary action is pinned to the bottom (thumb zone) while the content
-/// scrolls, so a small phone or a large system font never pushes the CTA out of
-/// reach and never overflows.
+/// Preschool rules: no sentences, huge targets, one decision per card. The
+/// primary action stays pinned to the bottom (thumb zone) while the content
+/// scrolls, so a small phone or a huge system font never pushes it out of
+/// reach. Kid-facing copy is mapped here; the domain keeps its own labels.
+const _operationLabels = <Operation, String>{
+  Operation.add: 'Sumar',
+  Operation.subtract: 'Restar',
+  Operation.multiply: 'Multiplicar',
+  Operation.divide: 'Dividir',
+};
+
+const _operationColors = <Operation, Color>{
+  Operation.add: Kids.sun,
+  Operation.subtract: Kids.coral,
+  Operation.multiply: Kids.grass,
+  Operation.divide: Kids.grape,
+};
+
+const _difficultyLabels = <Difficulty, String>{
+  Difficulty.easy: 'Fácil',
+  Difficulty.medium: 'Más grande',
+};
+
 class SetupScreen extends ConsumerWidget {
   const SetupScreen({super.key});
 
@@ -21,175 +42,124 @@ class SetupScreen extends ConsumerWidget {
     final notifier = ref.read(sessionProvider.notifier);
 
     return Scaffold(
-      body: Stack(
-        children: [
-          const GrafitoGlow(),
-          SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(
-                Grafito.s24,
-                Grafito.s16,
-                Grafito.s24,
-                Grafito.s24,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const _Brand(),
-                  Expanded(
-                    child: LayoutBuilder(
-                      builder: (context, constraints) => SingleChildScrollView(
-                        child: ConstrainedBox(
-                          constraints: BoxConstraints(
-                            minHeight: constraints.maxHeight,
-                          ),
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              const SizedBox(height: Grafito.s32),
-                              Text(
-                                '¿Qué entrenamos\nhoy?',
-                                style: TextStyle(
-                                  fontSize: 34,
-                                  height: 1.12,
-                                  fontWeight: FontWeight.w700,
-                                  letterSpacing: -1,
-                                  color: Grafito.ink,
+      body: KidsCanvas(
+        child: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: Kids.s24,
+              vertical: Kids.s16,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  child: LayoutBuilder(
+                    builder: (context, constraints) => SingleChildScrollView(
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(
+                          minHeight: constraints.maxHeight,
+                        ),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            const SizedBox(height: Kids.s16),
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                '¿Qué jugamos?',
+                                style: numberStyle(
+                                  size: 40,
+                                  weight: FontWeight.w800,
                                 ),
                               ),
-                              const SizedBox(height: Grafito.s8),
-                              Text(
-                                '10 preguntas. Sin reloj, sin castigos.',
-                                style: TextStyle(
-                                  fontSize: 14,
-                                  color: Grafito.inkMuted,
-                                ),
-                              ),
-                              const SizedBox(height: Grafito.s32),
-                              Text('OPERACIÓN', style: overline()),
-                              const SizedBox(height: Grafito.s12),
-                              GridView.count(
-                                crossAxisCount: 2,
-                                shrinkWrap: true,
-                                padding: EdgeInsets.zero,
-                                physics: const NeverScrollableScrollPhysics(),
-                                childAspectRatio: 1.9,
-                                mainAxisSpacing: Grafito.s12,
-                                crossAxisSpacing: Grafito.s12,
-                                children: [
-                                  for (final op in Operation.values)
-                                    _OperationTile(
-                                      operation: op,
-                                      selected: op == operation,
+                            ),
+                            const SizedBox(height: Kids.s24),
+                            GridView.count(
+                              crossAxisCount: 2,
+                              shrinkWrap: true,
+                              padding: EdgeInsets.zero,
+                              physics: const NeverScrollableScrollPhysics(),
+                              childAspectRatio: 1.2,
+                              mainAxisSpacing: Kids.s12,
+                              crossAxisSpacing: Kids.s12,
+                              children: [
+                                for (final op in Operation.values)
+                                  _OperationTile(
+                                    operation: op,
+                                    selected: op == operation,
+                                    onTap: () {
+                                      HapticFeedback.selectionClick();
+                                      notifier.selectOperation(op);
+                                    },
+                                  ),
+                              ],
+                            ),
+                            const SizedBox(height: Kids.s24),
+                            Row(
+                              children: [
+                                for (final level in Difficulty.values) ...[
+                                  if (level != Difficulty.values.first)
+                                    const SizedBox(width: Kids.s12),
+                                  Expanded(
+                                    child: _DifficultyOption(
+                                      difficulty: level,
+                                      selected: level == difficulty,
                                       onTap: () {
                                         HapticFeedback.selectionClick();
-                                        notifier.selectOperation(op);
+                                        notifier.selectDifficulty(level);
                                       },
                                     ),
+                                  ),
                                 ],
+                              ],
+                            ),
+                            const SizedBox(height: Kids.s24),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                PressBounce(
+                  onTap: () {
+                    HapticFeedback.mediumImpact();
+                    notifier.start();
+                  },
+                  pressedScale: 0.96,
+                  label: 'Empezar la partida',
+                  child: Sticker(
+                    color: Kids.coral,
+                    background: Kids.coral,
+                    radius: Kids.radiusPill,
+                    child: SizedBox(
+                      height: 76,
+                      child: Center(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: Kids.s24,
+                            ),
+                            child: Text(
+                              '¡Vamos!',
+                              style: numberStyle(
+                                size: 30,
+                                weight: FontWeight.w800,
+                                color: Colors.white,
                               ),
-                              const SizedBox(height: Grafito.s24),
-                              Text('DIFICULTAD', style: overline()),
-                              const SizedBox(height: Grafito.s12),
-                              Row(
-                                children: [
-                                  for (final level in Difficulty.values) ...[
-                                    Expanded(
-                                      child: _DifficultyPill(
-                                        difficulty: level,
-                                        selected: level == difficulty,
-                                        onTap: () {
-                                          HapticFeedback.selectionClick();
-                                          notifier.selectDifficulty(level);
-                                        },
-                                      ),
-                                    ),
-                                    if (level != Difficulty.values.last)
-                                      const SizedBox(width: Grafito.s12),
-                                  ],
-                                ],
-                              ),
-                              const SizedBox(height: Grafito.s24),
-                            ],
+                            ),
                           ),
                         ),
                       ),
                     ),
                   ),
-                  SizedBox(
-                    height: 58,
-                    width: double.infinity,
-                    child: FilledButton(
-                      onPressed: () {
-                        HapticFeedback.mediumImpact();
-                        notifier.start();
-                      },
-                      style: FilledButton.styleFrom(
-                        backgroundColor: Grafito.accent,
-                        foregroundColor: Grafito.accentInk,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(
-                            Grafito.radiusKey,
-                          ),
-                        ),
-                        textStyle: const TextStyle(
-                          fontFamily: Grafito.sans,
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 0.1,
-                        ),
-                      ),
-                      child: const Text('Empezar sesión'),
-                    ),
-                  ),
-                  const SizedBox(height: Grafito.s12),
-                  Center(
-                    child: Text(
-                      'Sin internet · sin cuentas · sin distractores',
-                      style: TextStyle(
-                        fontSize: 11,
-                        color: Grafito.inkFaint,
-                        letterSpacing: 0.2,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
-        ],
+        ),
       ),
-    );
-  }
-}
-
-class _Brand extends StatelessWidget {
-  const _Brand();
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Container(
-          width: 8,
-          height: 8,
-          decoration: const BoxDecoration(
-            color: Grafito.accent,
-            shape: BoxShape.circle,
-          ),
-        ),
-        const SizedBox(width: Grafito.s8),
-        Text(
-          'CUENTA CLARA',
-          style: TextStyle(
-            fontSize: 11,
-            fontWeight: FontWeight.w700,
-            letterSpacing: 3,
-            color: Grafito.inkMuted,
-          ),
-        ),
-      ],
     );
   }
 }
@@ -207,52 +177,53 @@ class _OperationTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final accent = selected ? Grafito.accent : Grafito.border;
-    return Semantics(
-      button: true,
-      selected: selected,
-      label: operation.label,
-      child: Material(
-        color: selected
-            ? Grafito.accent.withValues(alpha: 0.08)
-            : Grafito.surface,
-        borderRadius: BorderRadius.circular(Grafito.radiusCard),
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(Grafito.radiusCard),
-          child: AnimatedContainer(
-            duration: Grafito.quick,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(Grafito.radiusCard),
-              border: Border.all(color: accent, width: selected ? 1.5 : 1),
-            ),
-            padding: const EdgeInsets.all(Grafito.s12),
-            child: Row(
-              children: [
-                Text(
-                  operation.symbol,
-                  style: monoText(
-                    size: 30,
-                    weight: FontWeight.w700,
-                    color: selected ? Grafito.accent : Grafito.ink,
-                  ),
-                ),
-                const SizedBox(width: Grafito.s12),
-                Expanded(
+    final accent = _operationColors[operation]!;
+    return PressBounce(
+      onTap: onTap,
+      pressedScale: 0.96,
+      label: 'Elegir ${_operationLabels[operation]}',
+      child: Sticker(
+        color: selected ? accent : Kids.ink,
+        // Selected fills the card with the accent: accent text on white fails
+        // contrast for sun and sky. Ink on a saturated sticker is ~9:1 and a
+        // child still reads the filled card as "this one is chosen".
+        background: selected ? accent : Kids.surface,
+        radius: Kids.radiusCard,
+        child: Padding(
+          padding: const EdgeInsets.all(Kids.s12),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Flexible(
+                flex: 3,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
                   child: Text(
-                    operation.label,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 12.5,
-                      height: 1.2,
-                      fontWeight: FontWeight.w600,
-                      color: selected ? Grafito.ink : Grafito.inkMuted,
+                    operation.symbol,
+                    style: numberStyle(
+                      size: 56,
+                      weight: FontWeight.w800,
+                      color: Kids.ink,
                     ),
                   ),
                 ),
-              ],
-            ),
+              ),
+              const SizedBox(height: Kids.s4),
+              Flexible(
+                flex: 2,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    _operationLabels[operation]!,
+                    style: numberStyle(
+                      size: 20,
+                      weight: FontWeight.w700,
+                      color: selected ? Kids.ink : Kids.inkSoft,
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
       ),
@@ -260,8 +231,8 @@ class _OperationTile extends StatelessWidget {
   }
 }
 
-class _DifficultyPill extends StatelessWidget {
-  const _DifficultyPill({
+class _DifficultyOption extends StatelessWidget {
+  const _DifficultyOption({
     required this.difficulty,
     required this.selected,
     required this.onTap,
@@ -273,64 +244,50 @@ class _DifficultyPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      selected: selected,
-      label: difficulty.label,
-      child: Material(
-        color: selected
-            ? Grafito.accent.withValues(alpha: 0.08)
-            : Grafito.surface,
-        borderRadius: BorderRadius.circular(Grafito.radiusKey),
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(Grafito.radiusKey),
-          child: AnimatedContainer(
-            duration: Grafito.quick,
-            // No fixed height: the pill must grow with the system font instead of
-            // clipping it. Two 14/11 labels fit in 56 at 100%, not at 200%.
-            padding: const EdgeInsets.symmetric(
-              horizontal: Grafito.s16,
-              vertical: Grafito.s12,
-            ),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(Grafito.radiusKey),
-              border: Border.all(
-                color: selected ? Grafito.accent : Grafito.border,
-                width: selected ? 1.5 : 1,
-              ),
-            ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        difficulty.label,
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                          color: selected ? Grafito.ink : Grafito.inkMuted,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        difficulty.hint,
-                        style: TextStyle(fontSize: 11, color: Grafito.inkFaint),
-                      ),
-                    ],
-                  ),
+    return PressBounce(
+      onTap: onTap,
+      pressedScale: 0.96,
+      label: 'Elegir ${_difficultyLabels[difficulty]}',
+      child: Sticker(
+        color: selected ? Kids.sky : Kids.ink,
+        background: selected ? Kids.sky : Kids.surface,
+        radius: Kids.radiusPill,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: Kids.s12,
+            vertical: Kids.s16,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                _difficultyLabels[difficulty]!,
+                style: numberStyle(
+                  size: 24,
+                  weight: FontWeight.w800,
+                  color: Kids.ink,
                 ),
-                if (selected)
-                  const Icon(
-                    Icons.check_rounded,
-                    size: 18,
-                    color: Grafito.accent,
-                  ),
-              ],
-            ),
+              ),
+              const SizedBox(height: Kids.s4),
+              Text(
+                difficulty.hint,
+                style: numberStyle(
+                  size: 14,
+                  weight: FontWeight.w600,
+                  // On the filled option the muted grey drops to ~3:1 against the
+                  // accent, so the selected state uses ink like the title.
+                  color: selected ? Kids.ink : Kids.inkSoft,
+                ),
+              ),
+              const SizedBox(height: Kids.s4),
+              // Fixed slot: the check appears without shifting the option.
+              SizedBox(
+                height: 22,
+                child: selected
+                    ? const Icon(Icons.check_rounded, size: 22, color: Kids.ink)
+                    : null,
+              ),
+            ],
           ),
         ),
       ),

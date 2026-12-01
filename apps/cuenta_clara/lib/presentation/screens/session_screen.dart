@@ -2,17 +2,21 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../theme/grafito.dart';
 import '../../domain/session.dart';
 import '../state/session_controller.dart';
+import '../theme/kids_theme.dart';
+import '../widgets/mascot.dart';
+import '../widgets/press_bounce.dart';
+import '../widgets/progress_stars.dart';
+import '../widgets/starburst.dart';
 
 /// Screen 2 of 3: the session loop.
 ///
-/// Three deliberate decisions live here:
-/// 1. The keypad is ours, not the system one: digits stay in the thumb zone and
-///    the grid never shifts the layout.
-/// 2. Feedback uses four channels at once (color, icon, text, haptics) so it is
-///    never color-only.
+/// The same deliberate decisions as before, dressed for preschool:
+/// 1. The keypad is ours, not the system one: digits stay in the thumb zone
+///    and the grid never shifts the layout.
+/// 2. Feedback uses four channels at once (color, mascot mood, text, haptics)
+///    so it is never color-only.
 /// 3. The feedback slot keeps its height when empty, so answering never makes
 ///    the question jump.
 class SessionScreen extends ConsumerWidget {
@@ -22,212 +26,179 @@ class SessionScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final session = ref.watch(sessionProvider);
     final notifier = ref.read(sessionProvider.notifier);
-    final reduceMotion = MediaQuery.of(context).disableAnimations;
+    final reduce = MediaQuery.of(context).disableAnimations;
     final isFeedback = session.phase == Phase.feedback;
     final isCorrect = session.lastWasCorrect;
     final question = session.question;
+    final mood = !isFeedback
+        ? MascotMood.idle
+        : isCorrect
+        ? MascotMood.happy
+        : MascotMood.surprised;
 
     return Scaffold(
-      body: Stack(
-        children: [
-          GrafitoGlow(
-            color: !isFeedback
-                ? Grafito.accent
-                : (isCorrect ? Grafito.success : Grafito.danger),
-          ),
-          SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(
-                Grafito.s16,
-                Grafito.s8,
-                Grafito.s16,
-                Grafito.s16,
-              ),
-              child: Column(
-                children: [
-                  _TopBar(session: session, onClose: notifier.backToSetup),
-                  Expanded(
-                    flex: 3,
-                    child: Center(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text(
-                            'PREGUNTA ${session.answered + 1} DE ${SessionState.totalQuestions}',
-                            style: overline(),
-                          ),
-                          const SizedBox(height: Grafito.s12),
-                          FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Text(
-                              question?.prompt ?? '',
-                              style: monoText(
-                                size: 58,
-                                weight: FontWeight.w700,
-                                letterSpacing: -2.4,
+      body: KidsCanvas(
+        child: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(
+              Kids.s16,
+              Kids.s8,
+              Kids.s16,
+              Kids.s12,
+            ),
+            child: Stack(
+              children: [
+                Column(
+                  children: [
+                    Row(
+                      children: [
+                        PressBounce(
+                          onTap: notifier.backToSetup,
+                          label: 'Salir de la sesión',
+                          child: Sticker(
+                            color: Kids.ink,
+                            radius: 16,
+                            child: SizedBox(
+                              width: 44,
+                              height: 44,
+                              child: Center(
+                                child: Icon(
+                                  Icons.close_rounded,
+                                  size: 24,
+                                  color: Kids.inkSoft,
+                                ),
                               ),
                             ),
                           ),
-                          const SizedBox(height: Grafito.s16),
-                          _InputBox(text: session.input),
-                        ],
+                        ),
+                        Expanded(
+                          child: Center(
+                            child: ProgressStars(
+                              correct: session.correct,
+                              wrong: session.wrong,
+                            ),
+                          ),
+                        ),
+                        // Balances the close button so the stars sit centered.
+                        const SizedBox(width: 44),
+                      ],
+                    ),
+                    const SizedBox(height: Kids.s8),
+                    Mascot(mood: mood, width: 104),
+                    const SizedBox(height: Kids.s4),
+                    Expanded(
+                      flex: 4,
+                      child: Center(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              '${session.answered + 1} de 10',
+                              style: label(size: 13),
+                            ),
+                            const SizedBox(height: Kids.s8),
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                question?.prompt ?? '',
+                                style: numberStyle(
+                                  size: 88,
+                                  weight: FontWeight.w800,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: Kids.s8),
+                    _AnswerBox(text: session.input),
+                    const SizedBox(height: Kids.s8),
+                    SizedBox(
+                      height: 52,
+                      width: double.infinity,
+                      child: Center(
+                        child: AnimatedOpacity(
+                          duration: reduce ? Duration.zero : Kids.micro,
+                          opacity: isFeedback ? 1 : 0,
+                          child: _FeedbackBanner(
+                            isCorrect: isCorrect,
+                            answer: question?.answer ?? 0,
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: Kids.s8),
+                    Expanded(
+                      flex: 5,
+                      child: _Keypad(
+                        enabled: session.phase == Phase.playing,
+                        canSubmit: session.canSubmit,
+                        onDigit: (digit) {
+                          HapticFeedback.selectionClick();
+                          notifier.press(digit);
+                        },
+                        onErase: () {
+                          HapticFeedback.selectionClick();
+                          notifier.erase();
+                        },
+                        onSubmit: notifier.submit,
+                      ),
+                    ),
+                  ],
+                ),
+                // Celebration only, and never when motion is disabled: an
+                // instant switch must not burst. Keyed by the answered count
+                // so every correct answer replays it.
+                if (isFeedback && isCorrect && !reduce)
+                  Positioned.fill(
+                    child: IgnorePointer(
+                      child: Center(
+                        child: Starburst(
+                          key: ValueKey(session.answered),
+                          size: 320,
+                        ),
                       ),
                     ),
                   ),
-                  SizedBox(
-                    height: 48,
-                    child: AnimatedOpacity(
-                      duration: reduceMotion ? Duration.zero : Grafito.quick,
-                      opacity: isFeedback ? 1 : 0,
-                      child: _FeedbackBanner(
-                        isCorrect: isCorrect,
-                        answer: question?.answer ?? 0,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: Grafito.s12),
-                  Expanded(
-                    flex: 5,
-                    child: _Keypad(
-                      enabled: session.phase == Phase.playing,
-                      canSubmit: session.canSubmit,
-                      onDigit: (digit) {
-                        HapticFeedback.selectionClick();
-                        notifier.press(digit);
-                      },
-                      onErase: () {
-                        HapticFeedback.selectionClick();
-                        notifier.erase();
-                      },
-                      onSubmit: notifier.submit,
-                    ),
-                  ),
-                ],
-              ),
+              ],
             ),
           ),
-        ],
-      ),
-    );
-  }
-}
-
-class _TopBar extends StatelessWidget {
-  const _TopBar({required this.session, required this.onClose});
-
-  final SessionState session;
-  final VoidCallback onClose;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Semantics(
-          button: true,
-          label: 'Salir de la sesión',
-          child: Material(
-            color: Grafito.surface,
-            borderRadius: BorderRadius.circular(12),
-            child: InkWell(
-              onTap: onClose,
-              borderRadius: BorderRadius.circular(12),
-              child: Container(
-                width: 42,
-                height: 42,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: Grafito.border),
-                ),
-                child: const Icon(
-                  Icons.close_rounded,
-                  size: 20,
-                  color: Grafito.inkMuted,
-                ),
-              ),
-            ),
-          ),
-        ),
-        const SizedBox(width: Grafito.s12),
-        Expanded(
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(3),
-            child: LinearProgressIndicator(
-              value: session.progress,
-              minHeight: 6,
-              backgroundColor: Grafito.border,
-              valueColor: const AlwaysStoppedAnimation<Color>(Grafito.accent),
-            ),
-          ),
-        ),
-        const SizedBox(width: Grafito.s12),
-        _StreakChip(streak: session.streak),
-      ],
-    );
-  }
-}
-
-class _StreakChip extends StatelessWidget {
-  const _StreakChip({required this.streak});
-
-  final int streak;
-
-  @override
-  Widget build(BuildContext context) {
-    final lit = streak > 0;
-    final color = lit ? Grafito.violet : Grafito.inkFaint;
-    return Semantics(
-      label: 'Racha de $streak respuestas correctas seguidas',
-      child: Container(
-        height: 42,
-        padding: const EdgeInsets.symmetric(horizontal: Grafito.s12),
-        decoration: BoxDecoration(
-          color: lit ? Grafito.violet.withValues(alpha: 0.10) : Grafito.surface,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: lit
-                ? Grafito.violet.withValues(alpha: 0.35)
-                : Grafito.border,
-          ),
-        ),
-        child: Row(
-          children: [
-            Icon(Icons.bolt_rounded, size: 16, color: color),
-            const SizedBox(width: 4),
-            Text('$streak', style: monoText(size: 14, color: color)),
-          ],
         ),
       ),
     );
   }
 }
 
-class _InputBox extends StatelessWidget {
-  const _InputBox({required this.text});
+class _AnswerBox extends StatelessWidget {
+  const _AnswerBox({required this.text});
 
   final String text;
 
   @override
   Widget build(BuildContext context) {
     final empty = text.isEmpty;
-    return AnimatedContainer(
-      duration: Grafito.quick,
-      height: 62,
-      constraints: const BoxConstraints(minWidth: 130),
-      padding: const EdgeInsets.symmetric(horizontal: Grafito.s24),
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: Grafito.surface,
-        borderRadius: BorderRadius.circular(Grafito.radiusCard),
-        border: Border.all(
-          color: empty ? Grafito.border : Grafito.borderStrong,
-        ),
-      ),
-      child: Text(
-        empty ? '—' : text,
-        style: monoText(
-          size: 32,
-          weight: FontWeight.w600,
-          color: empty ? Grafito.inkFaint : Grafito.ink,
+    return SizedBox(
+      width: double.infinity,
+      height: 72,
+      child: Sticker(
+        color: Kids.sky,
+        radius: Kids.radiusKey,
+        child: Center(
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: Kids.s24),
+              child: Text(
+                empty ? '—' : text,
+                style: numberStyle(
+                  size: 40,
+                  weight: FontWeight.w700,
+                  color: empty ? Kids.inkSoft : Kids.ink,
+                ),
+              ),
+            ),
+          ),
         ),
       ),
     );
@@ -242,33 +213,34 @@ class _FeedbackBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = isCorrect ? Grafito.success : Grafito.danger;
-    return Container(
-      width: double.infinity,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.10),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: color.withValues(alpha: 0.35)),
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(
-            isCorrect ? Icons.check_circle_rounded : Icons.cancel_rounded,
-            size: 18,
-            color: color,
+    final color = isCorrect ? Kids.grass : Kids.coral;
+    return Sticker(
+      color: color,
+      radius: Kids.radiusKey,
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Padding(
+          padding: const EdgeInsets.all(Kids.s8),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                isCorrect ? Icons.check_circle_rounded : Icons.cancel_rounded,
+                size: 24,
+                color: color,
+              ),
+              const SizedBox(width: Kids.s8),
+              Text(
+                isCorrect ? '¡Muy bien!' : 'Era $answer',
+                style: numberStyle(
+                  size: 24,
+                  weight: FontWeight.w800,
+                  color: color,
+                ),
+              ),
+            ],
           ),
-          const SizedBox(width: Grafito.s8),
-          Text(
-            isCorrect ? '¡Correcto!' : 'Era $answer',
-            style: TextStyle(
-              fontSize: 15,
-              fontWeight: FontWeight.w700,
-              color: color,
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
@@ -308,6 +280,10 @@ class _Keypad extends StatelessWidget {
                     child: _Key(
                       onTap: enabled ? () => onDigit(digit) : null,
                       label: digit,
+                      child: Text(
+                        digit,
+                        style: numberStyle(size: 32, weight: FontWeight.w700),
+                      ),
                     ),
                   ),
               ],
@@ -319,22 +295,37 @@ class _Keypad extends StatelessWidget {
               Expanded(
                 child: _Key(
                   onTap: enabled ? onErase : null,
-                  icon: Icons.backspace_outlined,
-                  iconColor: Grafito.inkMuted,
+                  label: 'Borrar',
+                  child: const Icon(
+                    Icons.backspace_outlined,
+                    size: 26,
+                    color: Kids.inkSoft,
+                  ),
                 ),
               ),
               Expanded(
                 child: _Key(
                   onTap: enabled ? () => onDigit('0') : null,
                   label: '0',
+                  child: Text(
+                    '0',
+                    style: numberStyle(size: 32, weight: FontWeight.w700),
+                  ),
                 ),
               ),
+              // The only grass key: clearly asleep (40% opacity) until there
+              // is something to check.
               Expanded(
                 child: _Key(
                   onTap: canSubmit ? onSubmit : null,
-                  icon: Icons.check_rounded,
-                  filled: true,
-                  iconColor: Grafito.accentInk,
+                  label: 'Comprobar',
+                  background: Kids.grass,
+                  borderColor: Kids.grass,
+                  child: const Icon(
+                    Icons.check_rounded,
+                    size: 34,
+                    color: Colors.white,
+                  ),
                 ),
               ),
             ],
@@ -347,64 +338,35 @@ class _Keypad extends StatelessWidget {
 
 class _Key extends StatelessWidget {
   const _Key({
+    required this.child,
+    required this.label,
     required this.onTap,
-    this.label,
-    this.icon,
-    this.filled = false,
-    this.iconColor = Grafito.ink,
+    this.background = Kids.surface,
+    this.borderColor = Kids.ink,
   });
 
+  final Widget child;
+  final String label;
   final VoidCallback? onTap;
-  final String? label;
-  final IconData? icon;
-  final bool filled;
-  final Color iconColor;
+  final Color background;
+  final Color borderColor;
 
   @override
   Widget build(BuildContext context) {
     final disabled = onTap == null;
-    final background = filled ? Grafito.accent : Grafito.raised;
-    final borderColor = filled ? Grafito.accent : Grafito.border;
-    final contentColor = filled ? Grafito.accentInk : Grafito.ink;
 
     return Padding(
       padding: const EdgeInsets.all(5),
       child: Opacity(
-        opacity: disabled ? 0.35 : 1,
-        child: Semantics(
-          button: true,
-          enabled: !disabled,
-          label:
-              label ??
-              (icon == Icons.backspace_outlined ? 'Borrar' : 'Comprobar'),
-          child: Material(
-            color: background,
-            borderRadius: BorderRadius.circular(Grafito.radiusKey),
-            child: InkWell(
-              onTap: onTap,
-              borderRadius: BorderRadius.circular(Grafito.radiusKey),
-              child: Container(
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(Grafito.radiusKey),
-                  border: Border.all(color: borderColor),
-                ),
-                child: icon != null
-                    ? Icon(
-                        icon,
-                        size: 24,
-                        color: filled ? iconColor : iconColor,
-                      )
-                    : Text(
-                        label ?? '',
-                        style: monoText(
-                          size: 26,
-                          weight: FontWeight.w600,
-                          color: contentColor,
-                        ),
-                      ),
-              ),
-            ),
+        opacity: disabled ? 0.4 : 1,
+        child: PressBounce(
+          onTap: onTap,
+          label: label,
+          child: Sticker(
+            color: borderColor,
+            background: background,
+            radius: Kids.radiusKey,
+            child: SizedBox.expand(child: Center(child: child)),
           ),
         ),
       ),

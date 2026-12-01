@@ -19,9 +19,9 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   fonts:
+    - family: Baloo2
+      fonts:
+        - asset: assets/fonts/Baloo2.ttf
     - family: Inter
       fonts:
         - asset: assets/fonts/Inter.ttf
-    - family: JetBrainsMono
-      fonts:
-        - asset: assets/fonts/JetBrainsMono.ttf

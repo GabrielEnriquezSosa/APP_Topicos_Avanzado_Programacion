@@ -6,7 +6,7 @@ import 'presentation/screens/session_screen.dart';
 import 'presentation/screens/setup_screen.dart';
 import 'presentation/screens/summary_screen.dart';
 import 'presentation/state/session_controller.dart';
-import 'presentation/theme/grafito.dart';
+import 'presentation/theme/kids_theme.dart';
 
 void main() => runApp(const ProviderScope(child: CuentaClaraApp()));
 
@@ -18,7 +18,7 @@ class CuentaClaraApp extends StatelessWidget {
     return MaterialApp(
       title: 'Cuenta Clara',
       debugShowCheckedModeBanner: false,
-      theme: grafitoTheme(),
+      theme: kidsTheme(),
       home: const _Root(),
     );
   }
@@ -35,7 +35,7 @@ class _Root extends ConsumerWidget {
     final reduceMotion = MediaQuery.of(context).disableAnimations;
 
     return AnimatedSwitcher(
-      duration: reduceMotion ? Duration.zero : Grafito.page,
+      duration: reduceMotion ? Duration.zero : Kids.page,
       child: switch (phase) {
         Phase.setup => const SetupScreen(key: ValueKey('setup')),
         Phase.playing ||
