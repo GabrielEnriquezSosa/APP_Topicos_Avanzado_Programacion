@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:presente/domain/roster_repository.dart';
 import 'package:presente/domain/student.dart';
 import 'package:presente/presentation/screens/attendance_screen.dart';
+import 'package:presente/presentation/screens/cover_screen.dart';
 import 'package:presente/presentation/state/attendance_controller.dart';
 import 'package:presente/presentation/theme/campus_theme.dart';
 
@@ -62,6 +63,31 @@ Future<void> _pump(
 }
 
 void main() {
+  // The cover must hold the institutional document together on a phone and at
+  // 200% system font, where the copy wraps instead of overflowing.
+  for (final scale in [1.0, 2.0]) {
+    testWidgets('la portada cabe a escala $scale', (tester) async {
+      tester.view.physicalSize = Size(_phone.width * 3, _phone.height * 3);
+      tester.view.devicePixelRatio = 3;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      await tester.pumpWidget(
+        ProviderScope(
+          child: MaterialApp(
+            debugShowCheckedModeBanner: false,
+            theme: campusTheme(),
+            home: const CoverScreen(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(find.text('PRESENTE'), findsOneWidget);
+      expect(find.text('Comenzar'), findsOneWidget);
+    });
+  }
+
   for (final scale in [1.0, 2.0]) {
     testWidgets('lista de 12 alumnos cabe a escala $scale', (tester) async {
       await _pump(tester, roster: _roster(), scale: scale);

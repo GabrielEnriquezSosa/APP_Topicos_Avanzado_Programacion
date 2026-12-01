@@ -15,6 +15,7 @@ Equipo: 4 o más. Fecha: mañana.
 - **S8** — "puedes hacerlo con arquitectura limpia para mejor legibilidad?": reestructurar las dos apps en capas con dirección de dependencia hacia adentro, sin cambiar comportamiento observable.
 - **S9** — "aver en la app de las cuenta clara( aunque son operaciones aritmeticas), la interfaz parece muy sobria vamos a hacer algo cambia el diseño para una app infantil como si fuera dirigida a un preescolar teniendo animaciones, imagenes, y colores para ese tipo de publico que son niños de preescolar, que sean faciles de utilizar"
 - **S10** — "para el otro proyecto de los alumnos tambien cambia el diseño por algo mas universitario, osea que la tematica sea para universidades o escuelas de toda categoria, por lo que un diseño elegante, profesional, teniendo animaciones e imagenes adecuados a ese ambito"
+- **S11** — "a las 2 aplicaciones ponle una pantalla principal que sera la portada o la introduccion de la app, ojo las 2 apps deben tener el logo oficial de la escuela de ITTUX recuerda que tenemos documentos que tienen el logo oficial"
 
 ## Decisiones de ingeniería
 
@@ -31,6 +32,8 @@ Equipo: 4 o más. Fecha: mañana.
 - **D11** — Las ilustraciones se dibujan en código con `CustomPainter` en vez de empacar imágenes: cero red, escalan a cualquier densidad y no hay licencias de por medio.
 - **D12** — Fuentes empaquetadas por app: Baloo 2 en Cuenta Clara; Playfair Display + Inter en Presente. Sigue sin haber `google_fonts` en runtime.
 - **D13** — El rediseño es de piel, no de comportamiento: las reglas, la máquina de estados y la persistencia no cambian, y las pruebas existentes deben seguir pasando.
+- **D14** — El logo oficial es el **escudo circular del Instituto Tecnológico de Tuxtepec**, extraído de un documento propio de la escuela (`pdfimages` sobre la portada de *Actividad 3 – Desarrollo Sustentable*, 363×363 con transparencia) y guardado como `assets/images/logo_ittux.png` en las dos apps. Regla de marca: nunca se recolorea, se recorta ni se deforma, y siempre se coloca sobre superficie blanca. No se usa el logo horizontal de TecNM porque los documentos de la escuela usan el escudo del campus.
+- **D15** — La portada es estado **de presentación** (`showIntroProvider`), no parte de la máquina de estados de la sesión ni de la asistencia: apagarla no debe alterar dominio ni persistencia.
 
 ## Tasks
 
@@ -50,6 +53,9 @@ Equipo: 4 o más. Fecha: mañana.
 | T12 | Rediseño preescolar de Cuenta Clara: paleta, Baloo 2, mascota, estrellas y teclas animadas | S9, D10, D11, D12 | `apps/cuenta_clara/lib/` | sí |
 | T13 | Rediseño universitario de Presente: papel, navy/burdeos/latón, Playfair, sello y transiciones discretas | S10, D10, D11, D12 | `apps/presente/lib/` | sí |
 | T14 | Verificar rediseño: analyze, pruebas, build y captura en dispositivo | S9, S10, D13 | — | sí |
+| T15 | Cuenta Clara: portada infantil con escudo ITTUX, mascota y CTA | S11, D14, D15 | `apps/cuenta_clara/lib/` | sí |
+| T16 | Presente: portada institucional con escudo ITTUX y CTA | S11, D14, D15 | `apps/presente/lib/` | sí |
+| T17 | Verificar portadas: analyze, pruebas, build y captura en dispositivo | S11, D14 | — | sí |
 
 ## Log
 
@@ -61,3 +67,4 @@ Equipo: 4 o más. Fecha: mañana.
 - **L6** — "aver yo creo que podemos hacer eso y no falta recortarlo, son cosas basicas" → S6: se mantiene el alcance de tres pantallas; no se agregan extras.
 - **L7** — "puedes hacerlo con arquitectura limpia para mejor legibilidad?" → S8, D8, D9: tres capas con dependencias hacia adentro, sin clases `UseCase` de una línea; el refactor no cambia comportamiento.
 - **L8** — "aver en la app de las cuenta clara( aunque son operaciones aritmeticas), la interfaz parece muy sobria vamos a hacer algo cambia el diseño para una app infantil como si fuera dirigida a un preescolar teniendo animaciones, imagenes, y colores para ese tipo de publico que son niños de preescolar, que sean faciles de utilizar, para el otro proyecto de los alumnos tambien cambia el diseño por algo mas universitario, osea que la tematica sea para universidades o escuelas de toda categoria, por lo que un diseño elegante, profesional, teniendo animaciones e imagenes adecuados a ese ambito" → S9, S10, D10-D13. Se abandona el lenguaje visual único: cada app tiene su público y su paleta.
+- **L9** — "a las 2 aplicaciones ponle una pantalla principal que sera la portada o la introduccion de la app, ojo las 2 apps deben tener el logo oficial de la escuela de ITTUX recuerda que tenemos documentos que tienen el logo oficial" → S11, D14, D15. El logo no se inventó: se extrajo de la portada de un documento de la escuela, y se descartó el logo nacional de TecNM porque los documentos del campus usan el escudo propio.

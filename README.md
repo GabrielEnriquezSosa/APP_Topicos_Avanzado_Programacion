@@ -120,6 +120,12 @@ odd/tasks/apps-topicos.md                especificación y bitácora del trabajo
   internet del aula.
 - **Fuentes empaquetadas**: Baloo 2 en Cuenta Clara; Playfair Display + Inter en
   Presente. Nada de `google_fonts` en runtime.
+- **Portada con el escudo oficial**: las dos apps abren con una portada propia de su
+  lenguaje visual. El escudo del **Instituto Tecnológico de Tuxtepec** se extrajo con
+  `pdftoppm`/`pdfimages` de la portada de un documento de la escuela y vive en
+  `assets/images/logo_ittux.png`. No se recolorea, no se recorta y siempre se coloca
+  sobre blanco. No se usó el logo horizontal de TecNM porque los documentos del
+  campus usan el escudo propio — ese detalle es el que se ve profesional.
 
 ## Reparto sugerido (equipo de 4 o más)
 

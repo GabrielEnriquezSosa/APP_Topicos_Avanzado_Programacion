@@ -1,4 +1,5 @@
 import 'package:cuenta_clara/domain/session.dart';
+import 'package:cuenta_clara/presentation/screens/cover_screen.dart';
 import 'package:cuenta_clara/presentation/screens/session_screen.dart';
 import 'package:cuenta_clara/presentation/screens/setup_screen.dart';
 import 'package:cuenta_clara/presentation/screens/summary_screen.dart';
@@ -71,6 +72,18 @@ void main() {
       await _pump(tester, ProviderScope(child: _Flow(textScale: scale)));
       expect(tester.takeException(), isNull);
       expect(find.text('¡Vamos!'), findsWidgets);
+    });
+
+    testWidgets('portada cabe en telefono a escala $scale', (tester) async {
+      await _pump(
+        tester,
+        _withTextScale(
+          scale: scale,
+          child: CoverScreen(onStart: () {}),
+        ),
+      );
+      expect(tester.takeException(), isNull);
+      expect(find.text('¡A jugar!'), findsOneWidget);
     });
 
     testWidgets('resumen cabe en telefono a escala $scale', (tester) async {
