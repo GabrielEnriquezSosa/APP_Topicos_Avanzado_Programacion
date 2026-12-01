@@ -68,10 +68,15 @@ class _AddStudentSheetState extends State<_AddStudentSheet> {
               ),
             ),
           ),
+          const SizedBox(height: Campus.s16),
+          Container(height: 1, color: Campus.brass.withValues(alpha: 0.4)),
           const SizedBox(height: Campus.s24),
           Text('NUEVO ALUMNO', style: label()),
           const SizedBox(height: Campus.s4),
-          Text('Agregar alumno', style: displayStyle(size: 22)),
+          Text(
+            'Agregar alumno',
+            style: displayStyle(size: 24, color: Campus.navy),
+          ),
           const SizedBox(height: Campus.s4),
           Text(
             'Se guarda en este dispositivo.',

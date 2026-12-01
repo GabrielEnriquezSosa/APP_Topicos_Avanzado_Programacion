@@ -10,11 +10,15 @@ import 'package:flutter/material.dart';
 abstract final class Campus {
   // Paper & surfaces
   static const paper = Color(0xFFFAF7F2);
+  static const cream = Color(0xFFFAF7F2);
   static const surface = Color(0xFFFFFFFF);
   static const rule = Color(0xFFE4DED3);
 
-  // Ink
+  // Ink & navy surfaces: the navy is not only ink, it carries whole blocks
+  // (the masthead) the way the burgundy carries the CTA.
   static const ink = Color(0xFF12233B);
+  static const navy = Color(0xFF12233B);
+  static const navyDeep = Color(0xFF0E1B2E);
   static const inkSoft = Color(0xFF5A6B80);
 
   // Identity
@@ -39,6 +43,7 @@ abstract final class Campus {
   static const s8 = 8.0;
   static const s12 = 12.0;
   static const s16 = 16.0;
+  static const s20 = 20.0;
   static const s24 = 24.0;
   static const s32 = 32.0;
 

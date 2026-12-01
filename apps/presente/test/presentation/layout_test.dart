@@ -102,6 +102,24 @@ void main() {
     });
   }
 
+  testWidgets(
+    'el masthead navy, el resumen superpuesto y la lista componen la pantalla',
+    (tester) async {
+      await _pump(tester, roster: _roster(), scale: 1.0);
+      expect(tester.takeException(), isNull);
+
+      // Navy masthead copy.
+      expect(find.text('REGISTRO DE ASISTENCIA'), findsOneWidget);
+      expect(find.text('PRESENTE'), findsOneWidget);
+      // Overlapping summary card: the ring fraction and the marked line.
+      expect(find.text('0/12'), findsOneWidget);
+      expect(find.text('0 de 12 marcados'), findsOneWidget);
+      // Section header above the roster.
+      expect(find.text('LISTA'), findsOneWidget);
+      expect(find.text('12 alumnos'), findsOneWidget);
+    },
+  );
+
   testWidgets('un toque cambia el estado y actualiza el resumen derivado', (
     tester,
   ) async {
