@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/roster_repository_prefs.dart';
@@ -71,7 +73,15 @@ class AttendanceNotifier extends AsyncNotifier<List<Student>> {
   }
 
   void restore(List<Student> students) {
+    final previous = state.valueOrNull ?? const <Student>[];
+    final membershipChanged =
+        previous.length != students.length ||
+        [for (final s in previous) s.id].join(',') !=
+            [for (final s in students) s.id].join(',');
     state = AsyncData(students);
+    if (membershipChanged) {
+      unawaited(_persist(students));
+    }
   }
 
   Future<void> add(String name) async {

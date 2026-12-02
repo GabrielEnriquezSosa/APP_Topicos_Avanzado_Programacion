@@ -6,7 +6,16 @@ import 'presentation/screens/cover_screen.dart';
 import 'presentation/state/intro_provider.dart';
 import 'presentation/theme/campus_theme.dart';
 
-void main() => runApp(const ProviderScope(child: PresenteApp()));
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final initialThemeMode = await loadSavedThemeMode();
+  runApp(
+    ProviderScope(
+      overrides: [initialThemeModeProvider.overrideWithValue(initialThemeMode)],
+      child: const PresenteApp(),
+    ),
+  );
+}
 
 class PresenteApp extends ConsumerWidget {
   const PresenteApp({super.key});
@@ -14,10 +23,13 @@ class PresenteApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final showIntro = ref.watch(showIntroProvider);
+    final themeMode = ref.watch(themeModeProvider);
     return MaterialApp(
-      title: 'Presente',
+      title: 'Asistec',
       debugShowCheckedModeBanner: false,
-      theme: campusTheme(),
+      theme: campusTheme(brightness: Brightness.light),
+      darkTheme: campusTheme(brightness: Brightness.dark),
+      themeMode: themeMode,
       home: showIntro ? const CoverScreen() : const AttendanceScreen(),
     );
   }

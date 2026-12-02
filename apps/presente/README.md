@@ -1,4 +1,4 @@
-# Presente
+# Asistec
 
 Registro de asistencia para el salón, **diseñado para personal y alumnos de
 universidad**. Un toque cambia el estado de cada alumno y toda acción destructiva

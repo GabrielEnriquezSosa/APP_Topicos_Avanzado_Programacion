@@ -147,6 +147,29 @@ void main() {
       },
     );
 
+    test('restore after remove persists the restored membership', () async {
+      final repository = FakeRosterRepository([_ana, _bruno, _carla]);
+      final container = makeContainer(repository);
+      final notifier = container.read(attendanceProvider.notifier);
+      await container.read(attendanceProvider.future);
+      final before = notifier.snapshot();
+
+      await notifier.remove('b');
+      expect(
+        [for (final student in await repository.load()) student.id],
+        ['a', 'c'],
+      );
+
+      notifier.restore(before);
+      // restore() persists the membership change without blocking the tap.
+      await pumpEventQueue();
+
+      expect(
+        [for (final student in await repository.load()) student.id],
+        ['a', 'b', 'c'],
+      );
+    });
+
     test('remove drops only the requested id', () async {
       final container = makeContainer(
         FakeRosterRepository([_ana, _bruno, _carla]),
