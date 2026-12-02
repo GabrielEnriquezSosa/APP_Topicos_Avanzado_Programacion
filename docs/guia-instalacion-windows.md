@@ -361,19 +361,42 @@ Si hay un solo dispositivo conectado, Flutter lo usa solo, sin preguntar.
 
 Aquí está lo importante para la entrega.
 
-### Dónde poner la carpeta
+### Dónde conseguir la carpeta y dónde ponerla
 
-Usa una ruta corta y sin espacios, por ejemplo:
+El proyecto vive en este repositorio:
+
+```
+https://github.com/GabrielEnriquezSosa/APP_Topicos_Avanzado_Programacion
+```
+
+Tienes dos formas de bajarlo. Elige una.
+
+**Opción A — con Git** (recomendada si ya instalaste Git en la sección 5):
+
+```powershell
+cd C:\
+git clone https://github.com/GabrielEnriquezSosa/APP_Topicos_Avanzado_Programacion.git
+ren APP_Topicos_Avanzado_Programacion topicos
+```
+
+La primera línea te mueve a la raíz del disco. La segunda descarga el proyecto. La
+tercera le cambia el nombre por **topicos**, así te queda `C:\topicos` y no una ruta
+larguísima que después causa problemas.
+
+**Opción B — sin terminal** (descargar el ZIP): entra a la página del repositorio, toca
+el botón verde **Code**, elige **Download ZIP** y descomprímelo en `C:\topicos`.
+
+En cualquiera de los dos casos, la ruta final debe ser una corta y sin espacios,
+por ejemplo:
 
 ```
 C:\topicos
 ```
 
 Dentro deben quedar las carpetas `apps\cuenta_clara` (la app **Matik**) y
-`apps\presente` (la app **Asistec**).
-
-> Si te pasaron las apps en un `.zip`, descomprímelo en `C:\topicos`.
-> Si te las compartieron por GitHub, ábrelo con `git clone` en esa misma carpeta.
+`apps\presente` (la app **Asistec**). Si al abrir `C:\topicos` ves otra carpeta
+adentro con el mismo nombre, entra a esa; eso pasa cuando el ZIP se descomprime con
+doble carpeta.
 
 ### Buena noticia: no hay nada más que configurar
 
@@ -508,6 +531,8 @@ flutter doctor
 | `flutter devices` | Ver qué teléfonos o navegadores tengo disponibles. |
 | `flutter emulators` | Ver los teléfonos falsos que tengo creados. |
 | `cd C:\ruta\de\la\app` | Entrar a la carpeta de la app. |
+| `git clone <url>` | Descargar el proyecto de GitHub. |
+| `ren <carpeta> topicos` | Renombrar una carpeta. |
 | `flutter pub get` | Descargar las piezas que la app necesita (una vez por proyecto). |
 | `flutter run -d chrome` | Abrir la app en el navegador. |
 | `flutter run` | Abrir la app en el teléfono conectado o en el emulador. |
