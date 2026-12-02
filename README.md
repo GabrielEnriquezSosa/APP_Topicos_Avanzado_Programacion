@@ -7,7 +7,57 @@ para poder señalarse en clase y explicarse.
 | App | Para quién | Qué enseña | Lenguaje visual |
 | --- | --- | --- | --- |
 | **Matik** | Niños de preescolar (4-6 años) | Bucle de interacción: entrada → feedback inmediato → resumen | Luminoso, saturado, redondeado, con mascota y movimiento |
-| **Asistec** | Personal y alumnos de universidad | Datos y lista: formulario, estados, gestos, deshacer | Papel, navy, burdeos y latón; serif y movimiento discreto |
+| **Asistec** | Personal y alumnos de universidad | Datos y lista: formulario, estados, gestos, deshacer | Oscuro nocturno por defecto y modo claro de día; tipografía Inter |
+
+## Cómo empezar
+
+Elige una de las dos formas de tener el proyecto en tu computadora.
+
+**Opción A — clonar con Git** (si ya tienes Git instalado):
+
+```bash
+git clone https://github.com/GabrielEnriquezSosa/APP_Topicos_Avanzado_Programacion.git
+cd APP_Topicos_Avanzado_Programacion
+```
+
+**Opción B — descargar el ZIP** (sin usar la terminal): entra al repositorio, toca el
+botón verde **Code** → **Download ZIP**, y descomprímelo en una ruta corta, sin espacios
+ni acentos, por ejemplo `C:\topicos`.
+
+### ¿No tienes Flutter instalado todavía?
+
+Sigue la guía paso a paso, escrita para quien nunca ha instalado nada:
+
+**[Guía de instalación en Windows](docs/guia-instalacion-windows.md)**
+
+Te lleva desde una computadora vacía hasta ver las dos apps corriendo, y dice qué hacer
+con los errores más comunes. Las dos apps solo necesitan `android/`, `ios/` y `web/`:
+no hace falta Visual Studio ni configurar ningún servidor.
+
+### Correr las apps
+
+```bash
+cd apps/cuenta_clara && flutter pub get && flutter run -d chrome
+```
+
+```bash
+cd apps/presente && flutter pub get && flutter run -d chrome
+```
+
+`flutter pub get` descarga las dependencias y solo hace falta la primera vez. Para verlas
+en un teléfono Android conectado por USB, usa `flutter run` sin el `-d chrome`.
+
+### Instaladores y documentación
+
+| Quiero… | Archivo |
+| --- | --- |
+| Instalar la app en un Android sin compilar nada | [`APKs-Topicos/Matik.apk`](APKs-Topicos/Matik.apk) · [`APKs-Topicos/Asistec.apk`](APKs-Topicos/Asistec.apk) |
+| Documentación técnica y de UI/UX | [`documentacion-matik.pdf`](Documentacion-Topicos/documentacion-matik.pdf) · [`documentacion-asistec.pdf`](Documentacion-Topicos/documentacion-asistec.pdf) |
+| La explicación sin tecnicismos | [`guia-matik.pdf`](Documentacion-Topicos/guia-matik.pdf) · [`guia-asistec.pdf`](Documentacion-Topicos/guia-asistec.pdf) |
+| Preparar el entorno en Windows | [`guia-instalacion-windows.pdf`](Documentacion-Topicos/guia-instalacion-windows.pdf) |
+| Las versiones editables en Markdown | [`docs/`](docs) |
+
+---
 
 ## El argumento de la práctica
 
@@ -33,7 +83,7 @@ Lo que **no** cambia con el público, porque es ingeniería y no estética:
 
 **Matik — `Kids`** (`lib/presentation/theme/kids_theme.dart`)
 
-```
+```text
 canvas #FFF7E8 · skyTop #BFE9FF · surface #FFFFFF
 ink #3B2F2A · inkSoft #7A6A62
 sun #FFC93C · coral #FF6B6B · grass #46C878 · grape #9B5DE5 · sky #3EC6F0
@@ -44,17 +94,22 @@ Firma visual: **sticker** — borde de 3 px y sombra sólida sin difuminado. La 
 elegida se rellena del color de su operación con texto en tinta (contraste ~9:1);
 nunca texto de acento sobre blanco, que es donde el amarillo y el cian se caen.
 
-**Asistec — `Campus`** (`lib/presentation/theme/campus_theme.dart`)
+**Asistec — `PulsePalette`** (`lib/presentation/theme/campus_theme.dart`)
 
-```
-paper #FAF7F2 · surface #FFFFFF · ink #12233B · inkSoft #5A6B80 · rule #E4DED3
-burgundy #7A1F2B · brass #C8A24A · success #1F7A4D · warning #B7791F · danger #9B2C2C
-radios 12/10/999 · movimiento 180/400/600 ms · tipografía Playfair Display + Inter
+La misma app con dos pieles que se alternan con un toque, y el tema elegido se recuerda
+entre reinicios:
+
+```text
+Aula Nocturna (oscuro, por defecto)
+  canvas #090E1A · surface #131C31 · accent #22D3EE · presente #10B981
+Campus Pulse (claro)
+  canvas #F2F6FC · surface #FFFFFF · accent #2563EB · presente #059669
+ambas: tipografía Inter con cifras tabulares · movimiento 180/400/600 ms
 ```
 
-Firma visual: **documento** — bordes de 1 px, sin gradientes y sin sombras; la
-jerarquía se construye con tipografía y aire. El sello institucional y el anillo de
-progreso están dibujados en código.
+Firma visual: **campus tecnológico de noche** — superficies profundas, acentos luminosos
+y bordes finos. El estado de cada alumno nunca se distingue solo por color: lleva también
+un ícono y una etiqueta, para quien no distingue colores o ve la pantalla con reflejo.
 
 Las dos interfaces se dibujan con `CustomPainter` (mascota, estrellas, sello, anillo):
 cero red y cero licencias de imágenes. Las fuentes van empaquetadas como assets, así
@@ -65,15 +120,11 @@ que la demo no depende del wifi del salón.
 - Flutter 3.47+ (probado con 3.47.9 / Dart 3.13.7)
 - Android SDK para dispositivo; opcional navegador como respaldo
 
-## Correr
+## Correr en release y respaldo sin internet
 
-```bash
-cd apps/cuenta_clara && flutter pub get && flutter run
-cd apps/presente && flutter pub get && flutter run
-```
-
-Para presentar, en dispositivo físico y en modo release (en debug un Android modesto
-pierde frames y las animaciones se ven feas):
+Los comandos del día a día están en [Cómo empezar](#cómo-empezar). Para presentar en un
+teléfono físico conviene el modo release: en debug un Android modesto pierde frames y las
+animaciones se ven feas.
 
 ```bash
 flutter run --release
@@ -83,12 +134,15 @@ Respaldo sin cable ni Android, autónomo y **sin internet**:
 
 ```bash
 flutter build web --release --no-web-resources-cdn
-cd build/web && python3 -m http.server 8080
+cd build/web && python -m http.server 8080
 ```
+
+> En Windows, `python` levanta el servidor igual. Abre <http://localhost:8080> en el
+> navegador cuando la terminal diga que está sirviendo.
 
 ## Estructura
 
-```
+```text
 apps/
   cuenta_clara/                          preescolar
     lib/domain/session.dart              reglas en Dart puro
@@ -99,13 +153,21 @@ apps/
   presente/                              universitario
     lib/domain/                          entidades, totales, frontera de persistencia
     lib/data/roster_repository_prefs.dart
-    lib/presentation/theme/campus_theme.dart
-    lib/presentation/widgets/            sello y anillo
-    lib/presentation/screens/            registro y alta de alumno
-    test/                                estados, undo y layout a 390x844
+    lib/presentation/theme/campus_theme.dart   PulsePalette oscuro y claro
+    lib/presentation/state/                    asistencia, tema y portada
+    lib/presentation/screens/                  portada, pase de lista, alta de alumno
+    test/                                      estados, deshacer, tema y layout a 390x844
 docs/
+  guia-instalacion-windows.md            preparar el entorno desde cero
+  documentacion-matik.md                 entrega técnica y de UI/UX
+  documentacion-asistec.md
+  guia-matik.md                          la misma explicación sin tecnicismos
+  guia-asistec.md
+  pdf/                                   los cinco PDF listos para imprimir
   conceptos-ui-ux.md                     qué se enseña, dónde vive y cómo se demuestra
   capturas/                              vistas renderizadas a 390x844
+APKs-Topicos/                            instaladores listos para Android
+Documentacion-Topicos/                   los PDF de entrega
 odd/tasks/apps-topicos.md                especificación y bitácora del trabajo
 ```
 
@@ -118,8 +180,8 @@ odd/tasks/apps-topicos.md                especificación y bitácora del trabajo
   accesibilidad de M3; `ColorScheme` explícito, tipografía y formas propias.
 - **Cero red en las dos apps**: ninguna petición HTTP. La demo no puede fallar por el
   internet del aula.
-- **Fuentes empaquetadas**: Baloo 2 en Matik; Playfair Display + Inter en
-  Asistec. Nada de `google_fonts` en runtime.
+- **Fuentes empaquetadas**: Baloo 2 en Matik; Inter en Asistec. Nada de
+  `google_fonts` en runtime.
 - **Portada con el escudo oficial**: las dos apps abren con una portada propia de su
   lenguaje visual. El escudo del **Instituto Tecnológico de Tuxtepec** se extrajo con
   `pdftoppm`/`pdfimages` de la portada de un documento de la escuela y vive en
@@ -133,7 +195,7 @@ odd/tasks/apps-topicos.md                especificación y bitácora del trabajo
 | --- | --- |
 | App 1 · UI | Pantallas, mascota, estrellas, movimiento |
 | App 1 · lógica | Preguntas, máquina de estados, tiempos de avance |
-| App 2 · UI | Registro, sello, anillo, gestos y deshacer |
+| App 2 · UI | Registro, cuadrícula, filtros, tema claro/oscuro y deshacer |
 | App 2 · lógica | Estados de asistencia, persistencia, totales derivados |
 | Diseño | Tokens Kids y Campus, contraste, tipografía |
 | Presentación | Guion de demo, conceptos, respaldo en video |
