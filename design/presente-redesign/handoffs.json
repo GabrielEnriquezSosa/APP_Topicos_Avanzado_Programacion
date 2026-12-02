@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "chosen": "02-aula-nocturna.html",
+  "handoffs": {
+    "01-campus-pulse.html": {
+      "status": "implemented",
+      "queued": false,
+      "sentAt": "2026-12-02T05:13:32.193Z",
+      "startedAt": "2026-12-02T05:14:05.722Z",
+      "implementedAt": "2026-12-02T05:32:06.038Z",
+      "feature": "odd/tasks/apps-topicos.md",
+      "note": "Implemented Campus Pulse (light/dark toggle, centered cover with ITTUX crest, ISC 3er semestre, live Spanish date, segmented progress bar, status filters, 2-col grid/list toggle, trash delete with Undo, adaptive add-student sheet). Verified: flutter analyze clean, 22/22 tests passing, web build live.",
+      "previewUrl": "http://127.0.0.1:8742/"
+    },
+    "02-aula-nocturna.html": {
+      "status": "implemented",
+      "queued": true,
+      "sentAt": "2026-12-02T05:13:35.409Z",
+      "startedAt": "2026-12-02T05:34:28.825Z",
+      "implementedAt": "2026-12-02T05:42:28.690Z",
+      "feature": "odd/tasks/apps-topicos.md",
+      "note": "Aula Nocturna implemented in Flutter + Riverpod (dark default + light toggle, live telemetry card, 2-col 12-student no-scroll grid + list toggle, pill dock). flutter analyze clean, 23/23 tests pass.",
+      "previewUrl": "http://127.0.0.1:8742/"
+    }
+  }
+}

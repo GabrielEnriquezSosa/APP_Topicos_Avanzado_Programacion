@@ -1,0 +1,1586 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Presente · Rediseño 03 — Campus Vivo</title>
+<style>
+  :root {
+    /* Palette of this direction: warm canvas + vivid campus hues on crisp ink borders.
+       Vivid bases carry large fills and UI glyphs; the deeper shades carry small text. */
+    --canvas: #FFFBF5;
+    --paper: #FFFFFF;
+    --ink: #111827;
+    --line: #1E293B;
+    --muted: #475569;
+    --muted-2: #64748B;
+
+    --teal: #0F766E;
+    --teal-deep: #115E59;
+    --teal-soft: #CCFBF1;
+
+    --coral: #EA580C;
+    --coral-ink: #9A3412;
+    --coral-soft: #FFEDD5;
+
+    --gold: #CA8A04;
+    --gold-deep: #B45309;
+    --gold-ink: #854D0E;
+    --gold-soft: #FEF9C3;
+
+    --sky: #0284C7;
+    --sky-deep: #0369A1;
+    --sky-soft: #E0F2FE;
+
+    --rose: #E11D48;
+    --rose-ink: #9F1239;
+    --rose-soft: #FFE4E6;
+
+    --radius-card: 18px;
+    --shadow-pop: 0 3px 0 var(--line);
+    --font: ui-rounded, "SF Pro Rounded", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+
+  html { -webkit-text-size-adjust: 100%; }
+
+  body {
+    margin: 0;
+    padding: 40px 24px 56px;
+    background-color: var(--canvas);
+    background-image: radial-gradient(rgba(30, 41, 59, 0.07) 1px, transparent 1px);
+    background-size: 22px 22px;
+    color: var(--ink);
+    font-family: var(--font);
+    font-variant-numeric: tabular-nums;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  p, h1, h2, h3, ul, li { margin: 0; }
+  ul { list-style: none; padding: 0; }
+
+  :focus-visible {
+    outline: 3px solid var(--teal);
+    outline-offset: 2px;
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  /* ---------- Artboard chrome ---------- */
+
+  .artboard {
+    max-width: 936px;
+    margin: 0 auto;
+  }
+
+  .page-head {
+    max-width: 640px;
+    margin: 0 auto 24px;
+    text-align: center;
+  }
+
+  .page-head__eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    border: 1.5px solid var(--line);
+    border-radius: 999px;
+    background: var(--gold-soft);
+    color: var(--gold-ink);
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    box-shadow: 0 2px 0 var(--line);
+  }
+
+  .page-head h1 {
+    margin-top: 14px;
+    font-size: 40px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.04;
+  }
+
+  .page-head__lede {
+    margin-top: 10px;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+
+  .stage {
+    width: 860px;
+    margin: 0 auto;
+    padding: 32px;
+    display: flex;
+    gap: 16px;
+    background: #F9EFE3;
+    border: 1.5px solid var(--line);
+    border-radius: 32px;
+    box-shadow: 0 6px 0 var(--line);
+  }
+
+  .stage-note {
+    max-width: 640px;
+    margin: 18px auto 0;
+    text-align: center;
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+
+  /* ---------- Phone shells ---------- */
+
+  .phone {
+    position: relative;
+    width: 390px;
+    height: 820px;
+    display: flex;
+    flex-direction: column;
+    background: var(--canvas);
+    border: 1.5px solid var(--line);
+    border-radius: 34px;
+    box-shadow: 0 4px 0 var(--line), 0 14px 28px rgba(17, 24, 39, 0.1);
+    overflow: hidden;
+    transition: box-shadow 220ms ease, outline-color 220ms ease;
+    outline: 3px solid transparent;
+    outline-offset: 3px;
+  }
+
+  .phone.is-target {
+    outline-color: var(--teal);
+    box-shadow: 0 4px 0 var(--line), 0 0 0 9px rgba(15, 118, 110, 0.16);
+  }
+
+  .statusbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 20px 2px;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    flex: none;
+  }
+
+  .statusbar__icons {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    color: var(--ink);
+  }
+
+  .statusbar__icons svg { display: block; }
+
+  /* ---------- Left phone: Neo-Bento cover ---------- */
+
+  .screen {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 14px 18px 18px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+
+  .hero {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 18px;
+    border: 1.5px solid var(--line);
+    border-radius: 24px;
+    background: var(--teal);
+    color: #FFFFFF;
+    box-shadow: 0 4px 0 var(--line);
+  }
+
+  .hero::after {
+    content: "";
+    position: absolute;
+    width: 168px;
+    height: 168px;
+    right: -58px;
+    top: -52px;
+    border-radius: 50%;
+    border: 2px solid rgba(204, 251, 241, 0.4);
+    pointer-events: none;
+  }
+
+  .hero::before {
+    content: "";
+    position: absolute;
+    width: 108px;
+    height: 108px;
+    right: -34px;
+    top: -22px;
+    border-radius: 50%;
+    border: 2px solid rgba(204, 251, 241, 0.22);
+    pointer-events: none;
+  }
+
+  .hero__top {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .emblem {
+    flex: none;
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: var(--paper);
+    border: 1.5px solid var(--line);
+    box-shadow: 0 2px 0 var(--line);
+    display: grid;
+    place-items: center;
+  }
+
+  .emblem svg { display: block; width: 48px; height: 48px; }
+
+  .hero__eyebrow {
+    font-size: 9.5px;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--teal-soft);
+  }
+
+  .hero__title {
+    margin-top: 3px;
+    font-size: 34px;
+    font-weight: 800;
+    line-height: 1.02;
+    letter-spacing: -0.035em;
+  }
+
+  .hero__sub {
+    margin-top: 4px;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--teal-soft);
+  }
+
+  .hero__chips {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 10px;
+    border: 1.5px solid var(--line);
+    border-radius: 999px;
+    background: var(--paper);
+    color: var(--teal-deep);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+  }
+
+  .chip svg { display: block; }
+
+  .bento {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+
+  .tile {
+    min-height: 146px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 13px 14px;
+    border: 1.5px solid var(--line);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-pop);
+  }
+
+  .tile--amber { background: var(--gold-soft); }
+  .tile--sky { background: var(--sky-soft); }
+  .tile--mint { background: var(--teal-soft); }
+  .tile--coral { background: var(--coral-soft); }
+
+  .tile__icon {
+    width: 26px;
+    height: 26px;
+    display: grid;
+    place-items: center;
+    border: 1.5px solid var(--line);
+    border-radius: 9px;
+    background: var(--paper);
+    align-self: flex-start;
+  }
+
+  .tile__icon svg { display: block; width: 15px; height: 15px; }
+
+  .tile__value {
+    font-size: 30px;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.03em;
+  }
+
+  .tile__value--word {
+    font-size: 19px;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+
+  .tile__unit {
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.01em;
+  }
+
+  .tile__label {
+    font-size: 11.5px;
+    font-weight: 700;
+    line-height: 1.28;
+    color: #1F2937;
+  }
+
+  .tile--amber .tile__value { color: var(--gold-ink); }
+  .tile--sky .tile__value { color: var(--sky-deep); }
+  .tile--mint .tile__value { color: var(--teal); }
+  .tile--coral .tile__value { color: var(--coral-ink); }
+
+  .datecard {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 13px 14px;
+    border: 1.5px solid var(--line);
+    border-radius: var(--radius-card);
+    background: var(--paper);
+    box-shadow: var(--shadow-pop);
+  }
+
+  .datecard__icon {
+    flex: none;
+    width: 36px;
+    height: 36px;
+    display: grid;
+    place-items: center;
+    border: 1.5px solid var(--line);
+    border-radius: 11px;
+    background: var(--sky);
+    color: #FFFFFF;
+  }
+
+  .datecard__title {
+    font-size: 13.5px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+  }
+
+  .datecard__sub {
+    margin-top: 2px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+
+  .cta {
+    width: 100%;
+    min-height: 58px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 0 18px;
+    border: 1.5px solid var(--line);
+    border-radius: var(--radius-card);
+    background: var(--coral);
+    color: #FFFFFF;
+    font-family: inherit;
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    cursor: pointer;
+    box-shadow: 0 4px 0 var(--line);
+    transition: transform 120ms ease, box-shadow 120ms ease, background-color 160ms ease;
+  }
+
+  .cta svg { display: block; }
+
+  .cta:active {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 var(--line);
+  }
+
+  .cta:focus-visible { outline-color: var(--gold-soft); }
+
+  .hint {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    margin-top: auto;
+    padding: 11px 13px;
+    border: 1.5px solid var(--line);
+    border-radius: 14px;
+    background: var(--paper);
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--muted);
+    box-shadow: 0 2px 0 var(--line);
+  }
+
+  .hint__dot {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    margin-top: 1px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--gold);
+    border: 1.5px solid var(--line);
+    color: var(--ink);
+  }
+
+  .hint strong { color: var(--ink); }
+
+  /* ---------- Right phone: roll call ---------- */
+
+  .rollbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 16px 12px;
+    flex: none;
+  }
+
+  .rollbar h2 {
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    line-height: 1.1;
+  }
+
+  .rollbar__date {
+    margin-top: 2px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+
+  .pill-add {
+    flex: none;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 14px;
+    border: 1.5px solid var(--line);
+    border-radius: 999px;
+    background: var(--teal-soft);
+    color: var(--teal-deep);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    cursor: pointer;
+    box-shadow: 0 2px 0 var(--line);
+    transition: transform 120ms ease, box-shadow 120ms ease;
+  }
+
+  .pill-add:active {
+    transform: translateY(2px);
+    box-shadow: 0 0 0 var(--line);
+  }
+
+  .summary {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 0 16px 12px;
+    flex: none;
+  }
+
+  .summary__row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+
+  .stat {
+    min-height: 66px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 8px 9px;
+    border: 1.5px solid var(--line);
+    border-radius: 14px;
+    box-shadow: 0 2px 0 var(--line);
+  }
+
+  .stat--present { background: var(--teal-soft); }
+  .stat--late { background: var(--gold-soft); }
+  .stat--absent { background: var(--rose-soft); }
+
+  .stat__top {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    line-height: 1;
+  }
+
+  .stat__top svg { display: block; width: 15px; height: 15px; }
+
+  .stat__value {
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1;
+  }
+
+  .stat__label {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.01em;
+    color: #1F2937;
+  }
+
+  .stat--present .stat__top { color: var(--teal); }
+  .stat--late .stat__top { color: var(--gold-ink); }
+  .stat--absent .stat__top { color: var(--rose-ink); }
+
+  .stat--present .stat__value { color: var(--teal); }
+  .stat--late .stat__value { color: var(--gold-ink); }
+  .stat--absent .stat__value { color: var(--rose-ink); }
+
+  .progress {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .progress__track {
+    flex: 1;
+    height: 10px;
+    border: 1.5px solid var(--line);
+    border-radius: 999px;
+    background: #F1E7DA;
+    overflow: hidden;
+  }
+
+  .progress__fill {
+    height: 100%;
+    width: 0%;
+    background: var(--teal);
+    border-radius: 999px;
+    transition: width 240ms ease;
+  }
+
+  .progress__text {
+    flex: none;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    color: var(--muted);
+  }
+
+  .roster {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 2px 16px 10px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    overscroll-behavior: contain;
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 8px 8px 12px;
+    background: var(--paper);
+    border: 1.5px solid var(--line);
+    border-left: 6px solid var(--state, var(--line));
+    border-radius: 16px;
+    box-shadow: 0 2px 0 var(--line);
+  }
+
+  .row--present { --state: var(--teal); }
+  .row--late { --state: var(--gold-deep); }
+  .row--absent { --state: var(--rose); }
+
+  .row__main {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .row__name {
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .tag {
+    align-self: flex-start;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 7px 3px 6px;
+    border-radius: 999px;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    line-height: 1.15;
+  }
+
+  .tag svg { display: block; width: 9px; height: 9px; }
+
+  .tag--present { background: var(--teal-soft); color: var(--teal); }
+  .tag--late { background: var(--gold-soft); color: var(--gold-ink); }
+  .tag--absent { background: var(--rose-soft); color: var(--rose-ink); }
+
+  .row__actions {
+    display: flex;
+    gap: 4px;
+  }
+
+  .tog {
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 1.5px solid var(--muted-2);
+    border-radius: 13px;
+    background: var(--paper);
+    color: var(--muted);
+    cursor: pointer;
+    transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease, transform 110ms ease;
+  }
+
+  .tog svg { display: block; width: 18px; height: 18px; }
+
+  .tog[aria-pressed="false"]:hover { background: #F8FAFC; border-color: var(--line); }
+
+  .tog[aria-pressed="true"] {
+    border-color: var(--line);
+    color: #FFFFFF;
+    box-shadow: 0 2px 0 var(--line);
+  }
+
+  .tog--present[aria-pressed="true"] { background: var(--teal); }
+  .tog--late[aria-pressed="true"] { background: var(--gold-deep); }
+  .tog--absent[aria-pressed="true"] { background: var(--rose); }
+
+  .tog:active { transform: translateY(1px); }
+
+  .tog[aria-pressed="true"]:focus-visible { outline-color: var(--gold-soft); }
+
+  .dock {
+    flex: none;
+    display: flex;
+    gap: 10px;
+    padding: 12px 16px 16px;
+    background: var(--paper);
+    border-top: 1.5px solid var(--line);
+  }
+
+  .btn {
+    min-height: 52px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 0 16px;
+    border: 1.5px solid var(--line);
+    border-radius: 16px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    cursor: pointer;
+    transition: transform 120ms ease, box-shadow 120ms ease, background-color 160ms ease;
+  }
+
+  .btn svg { display: block; }
+
+  .btn--primary {
+    flex: 1;
+    background: var(--teal);
+    color: #FFFFFF;
+    box-shadow: 0 3px 0 var(--line);
+  }
+
+  .btn--ghost {
+    background: var(--paper);
+    color: var(--ink);
+    box-shadow: 0 3px 0 var(--line);
+  }
+
+  .btn:active {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 var(--line);
+  }
+
+  .btn--primary:focus-visible,
+  .btn--ghost:focus-visible { outline-color: var(--gold-soft); }
+
+  /* ---------- Snackbar ---------- */
+
+  .snackbar {
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    bottom: 88px;
+    z-index: 8;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 9px 9px 14px;
+    border-radius: 15px;
+    background: var(--ink);
+    color: #FFFFFF;
+    box-shadow: 0 8px 20px rgba(17, 24, 39, 0.28);
+  }
+
+  .snackbar[hidden] { display: none; }
+
+  .snackbar__text {
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.3;
+    min-width: 0;
+  }
+
+  .snackbar__action {
+    flex: none;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 1.5px solid var(--line);
+    border-radius: 11px;
+    background: var(--coral-soft);
+    color: var(--coral-ink);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 2px 0 rgba(30, 41, 59, 0.55);
+  }
+
+  .snackbar__action:active { transform: translateY(1px); }
+  .snackbar__action:focus-visible { outline-color: var(--gold-soft); }
+
+  /* ---------- Add student sheet ---------- */
+
+  .sheet-backdrop {
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    display: flex;
+    align-items: flex-end;
+    background: rgba(17, 24, 39, 0.45);
+  }
+
+  .sheet-backdrop[hidden] { display: none; }
+
+  .sheet {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 10px 18px 20px;
+    background: var(--paper);
+    border-top: 1.5px solid var(--line);
+    border-radius: 26px 26px 0 0;
+    box-shadow: 0 -4px 0 rgba(30, 41, 59, 0.14);
+    animation: sheet-up 220ms ease-out;
+  }
+
+  .sheet__handle {
+    width: 44px;
+    height: 5px;
+    margin: 0 auto 2px;
+    border-radius: 999px;
+    background: #CBD5E1;
+  }
+
+  .sheet h3 {
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+
+  .sheet__hint {
+    font-size: 11.5px;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--muted);
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin-top: 2px;
+  }
+
+  .field label {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .field input {
+    width: 100%;
+    min-height: 52px;
+    padding: 0 14px;
+    border: 1.5px solid var(--line);
+    border-radius: 14px;
+    background: var(--canvas);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  .field input::placeholder { color: #6B7280; }
+
+  .field input[aria-invalid="true"] {
+    border-color: var(--rose);
+    box-shadow: 0 0 0 1.5px var(--rose);
+  }
+
+  .field__error {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11.5px;
+    font-weight: 800;
+    color: #BE123C;
+  }
+
+  .field__error[hidden] { display: none; }
+  .field__error svg { display: block; width: 13px; height: 13px; }
+
+  .sheet__actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 6px;
+  }
+
+  .sheet__actions .btn { min-height: 52px; }
+
+  @keyframes sheet-up {
+    from { transform: translateY(14px); opacity: 0.4; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+
+  /* ---------- Responsive ---------- */
+
+  @media (max-width: 900px) {
+    body { padding: 24px 14px 40px; }
+    .stage {
+      width: 100%;
+      padding: 18px;
+      flex-direction: column;
+      align-items: center;
+      border-radius: 26px;
+    }
+    .phone {
+      width: 100%;
+      max-width: 390px;
+    }
+    .page-head h1 { font-size: 32px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001ms !important;
+      scroll-behavior: auto !important;
+    }
+    .cta:active,
+    .btn:active,
+    .pill-add:active,
+    .tog:active,
+    .snackbar__action:active { transform: none !important; }
+  }
+
+</style>
+</head>
+<body>
+<div class="artboard">
+  <header class="page-head">
+    <p class="page-head__eyebrow">Rediseño · Dirección 03</p>
+    <h1>Campus Vivo</h1>
+    <p class="page-head__lede">
+      Neo-Bento cálido para el pase de lista del ITTUX: color de campus, bordes de tinta y
+      controles directos de tres estados. Un toque decide, nunca se adivina.
+    </p>
+  </header>
+
+  <main>
+  <div class="stage">
+    <!-- ============ LEFT PHONE ============ -->
+    <section class="phone" aria-labelledby="cover-title">
+      <div class="statusbar">
+        <span>9:41</span>
+        <span class="statusbar__icons" aria-hidden="true">
+          <svg width="17" height="11" viewBox="0 0 17 11" aria-hidden="true" focusable="false">
+            <rect x="0" y="6" width="3" height="5" rx="1" fill="currentColor"></rect>
+            <rect x="4.6" y="4" width="3" height="7" rx="1" fill="currentColor"></rect>
+            <rect x="9.2" y="2" width="3" height="9" rx="1" fill="currentColor"></rect>
+            <rect x="13.8" y="0" width="3" height="11" rx="1" fill="currentColor"></rect>
+          </svg>
+          <svg width="12" height="10" viewBox="0 0 12 10" aria-hidden="true" focusable="false">
+            <path d="M6 9.2 3.5 6.4a4.4 4.4 0 0 1 5 0L6 9.2Z" fill="currentColor"></path>
+            <path d="M1.2 3.5a7.6 7.6 0 0 1 9.6 0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path>
+          </svg>
+          <svg width="24" height="11" viewBox="0 0 24 11" aria-hidden="true" focusable="false">
+            <rect x="0.5" y="0.5" width="19" height="10" rx="3" fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.55"></rect>
+            <rect x="2.4" y="2.4" width="15" height="6.2" rx="1.8" fill="currentColor"></rect>
+            <rect x="21" y="3.4" width="2.4" height="4.2" rx="1.2" fill="currentColor" opacity="0.55"></rect>
+          </svg>
+        </span>
+      </div>
+
+      <div class="screen">
+        <div class="hero">
+          <div class="hero__top">
+            <span class="emblem">
+              <svg viewBox="0 0 48 48" role="img" aria-label="Escudo del Instituto Tecnológico de Tuxtepec" focusable="false">
+                <circle cx="24" cy="24" r="21.5" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="2.4"></circle>
+                <g fill="#15803D">
+                  <rect x="22.4" y="4.5" width="3.2" height="4.4" rx="1.1"></rect>
+                  <rect x="22.4" y="4.5" width="3.2" height="4.4" rx="1.1" transform="rotate(45 24 24)"></rect>
+                  <rect x="22.4" y="4.5" width="3.2" height="4.4" rx="1.1" transform="rotate(90 24 24)"></rect>
+                  <rect x="22.4" y="4.5" width="3.2" height="4.4" rx="1.1" transform="rotate(135 24 24)"></rect>
+                  <rect x="22.4" y="4.5" width="3.2" height="4.4" rx="1.1" transform="rotate(180 24 24)"></rect>
+                  <rect x="22.4" y="4.5" width="3.2" height="4.4" rx="1.1" transform="rotate(225 24 24)"></rect>
+                  <rect x="22.4" y="4.5" width="3.2" height="4.4" rx="1.1" transform="rotate(270 24 24)"></rect>
+                  <rect x="22.4" y="4.5" width="3.2" height="4.4" rx="1.1" transform="rotate(315 24 24)"></rect>
+                </g>
+                <circle cx="24" cy="24" r="12.6" fill="#15803D"></circle>
+                <circle cx="24" cy="24" r="8.2" fill="#FFFFFF"></circle>
+                <path d="M24 16.6l6 2.4v4.6c0 3.9-2.6 6.1-6 7.6-3.4-1.5-6-3.7-6-7.6v-4.6z" fill="#1D4ED8"></path>
+                <path d="M21.2 24.1l2.1 2.1 4.3-4.6" fill="none" stroke="#FFFFFF" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"></path>
+              </svg>
+            </span>
+            <div>
+              <p class="hero__eyebrow">S.E.P. · TecNM</p>
+              <h2 class="hero__title" id="cover-title">Presente</h2>
+              <p class="hero__sub">Instituto Tecnológico de Tuxtepec</p>
+            </div>
+          </div>
+          <div class="hero__chips">
+            <span class="chip">
+              <svg width="11" height="11" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <circle cx="9" cy="8" r="3.4" fill="none" stroke="currentColor" stroke-width="2.2"></circle>
+                <path d="M3.2 19.2a5.8 5.8 0 0 1 11.6 0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"></path>
+                <path d="M16.4 5.4a3.2 3.2 0 0 1 0 5.4M18.2 14a5.4 5.4 0 0 1 2.6 4.6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"></path>
+              </svg>
+              12 en lista
+            </span>
+            <span class="chip">Grupo 3° B</span>
+          </div>
+        </div>
+
+        <div class="bento">
+          <div class="tile tile--amber">
+            <span class="tile__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" focusable="false">
+                <circle cx="9" cy="8" r="3.2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"></circle>
+                <path d="M3.4 19a5.6 5.6 0 0 1 11.2 0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"></path>
+                <path d="M16.6 5.4a3 3 0 0 1 0 5.2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"></path>
+              </svg>
+            </span>
+            <p class="tile__value">12</p>
+            <p class="tile__label">Alumnos listos</p>
+          </div>
+
+          <div class="tile tile--sky">
+            <span class="tile__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" focusable="false">
+                <rect x="3" y="4.5" width="18" height="15" rx="3" fill="none" stroke="currentColor" stroke-width="2.2"></rect>
+                <path d="M3.6 9.6h16.8" stroke="currentColor" stroke-width="2.2"></path>
+                <circle cx="8" cy="14.8" r="1.5" fill="currentColor"></circle>
+                <circle cx="12" cy="14.8" r="1.5" fill="currentColor"></circle>
+                <circle cx="16" cy="14.8" r="1.5" fill="currentColor"></circle>
+              </svg>
+            </span>
+            <p class="tile__value">3 <span class="tile__unit">estados</span></p>
+            <p class="tile__label">Marca directo</p>
+          </div>
+
+          <div class="tile tile--mint">
+            <span class="tile__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" focusable="false">
+                <path d="M7.4 17.8h9.2a3.4 3.4 0 0 0 .5-6.8 5.2 5.2 0 0 0-9.9-1.2A4 4 0 0 0 7.4 17.8Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"></path>
+                <path d="M4 4l16 16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"></path>
+              </svg>
+            </span>
+            <p class="tile__value">100%</p>
+            <p class="tile__label">Sin internet</p>
+          </div>
+
+          <div class="tile tile--coral">
+            <span class="tile__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" focusable="false">
+                <path d="M9 8.4 5 12l4 3.6M15 8.4 19 12l-4 3.6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path>
+              </svg>
+            </span>
+            <p class="tile__value tile__value--word">Sistemas</p>
+            <p class="tile__label">y Computación</p>
+          </div>
+        </div>
+
+        <div class="datecard">
+          <span class="datecard__icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" focusable="false">
+              <rect x="3.5" y="5.5" width="17" height="15" rx="3" fill="none" stroke="currentColor" stroke-width="2.2"></rect>
+              <path d="M3.8 10.4h16.4M8.4 3.4v4M15.6 3.4v4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"></path>
+            </svg>
+          </span>
+          <div>
+            <p class="datecard__title">Martes 1 de diciembre</p>
+            <p class="datecard__sub">Pase de lista · 3° B · Aula 12</p>
+          </div>
+        </div>
+
+        <button type="button" class="cta" id="startRollCall">
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M5 12.6 9.6 17 19 7" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
+          Pasar lista ahora
+        </button>
+
+        <p class="hint">
+          <span class="hint__dot" aria-hidden="true">
+            <svg width="9" height="9" viewBox="0 0 24 24" focusable="false">
+              <path d="M12 4.5v9M12 17.4v1.6" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"></path>
+            </svg>
+          </span>
+          <span><strong>Tres botones por alumno:</strong> eliges Presente, Retardo o Ausente sin dar vueltas.</span>
+        </p>
+      </div>
+    </section>
+
+    <!-- ============ RIGHT PHONE ============ -->
+    <section class="phone" id="rollCallPhone" aria-labelledby="rollcall-title">
+      <div class="statusbar">
+        <span>9:41</span>
+        <span class="statusbar__icons" aria-hidden="true">
+          <svg width="17" height="11" viewBox="0 0 17 11" aria-hidden="true" focusable="false">
+            <rect x="0" y="6" width="3" height="5" rx="1" fill="currentColor"></rect>
+            <rect x="4.6" y="4" width="3" height="7" rx="1" fill="currentColor"></rect>
+            <rect x="9.2" y="2" width="3" height="9" rx="1" fill="currentColor"></rect>
+            <rect x="13.8" y="0" width="3" height="11" rx="1" fill="currentColor"></rect>
+          </svg>
+          <svg width="12" height="10" viewBox="0 0 12 10" aria-hidden="true" focusable="false">
+            <path d="M6 9.2 3.5 6.4a4.4 4.4 0 0 1 5 0L6 9.2Z" fill="currentColor"></path>
+            <path d="M1.2 3.5a7.6 7.6 0 0 1 9.6 0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path>
+          </svg>
+          <svg width="24" height="11" viewBox="0 0 24 11" aria-hidden="true" focusable="false">
+            <rect x="0.5" y="0.5" width="19" height="10" rx="3" fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.55"></rect>
+            <rect x="2.4" y="2.4" width="15" height="6.2" rx="1.8" fill="currentColor"></rect>
+            <rect x="21" y="3.4" width="2.4" height="4.2" rx="1.2" fill="currentColor" opacity="0.55"></rect>
+          </svg>
+        </span>
+      </div>
+
+      <header class="rollbar">
+        <div>
+          <h2 id="rollcall-title">Presente</h2>
+          <p class="rollbar__date">Martes 1 de diciembre</p>
+        </div>
+        <button type="button" class="pill-add" id="addStudentBtn" aria-haspopup="dialog">
+          <svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"></path>
+          </svg>
+          Alumno
+        </button>
+      </header>
+
+      <div class="summary">
+        <div class="summary__row">
+          <div class="stat stat--present">
+            <span class="stat__top">
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path d="M5 13l4 4L19 7" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"></path>
+              </svg>
+              <span class="stat__value" id="countPresent">8</span>
+            </span>
+            <span class="stat__label">Presentes</span>
+          </div>
+          <div class="stat stat--late">
+            <span class="stat__top">
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <circle cx="12" cy="12" r="8.2" fill="none" stroke="currentColor" stroke-width="2.4"></circle>
+                <path d="M12 7.6V12l3.2 2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path>
+              </svg>
+              <span class="stat__value" id="countLate">2</span>
+            </span>
+            <span class="stat__label">Retardos</span>
+          </div>
+          <div class="stat stat--absent">
+            <span class="stat__top">
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path d="M7 7l10 10M17 7L7 17" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"></path>
+              </svg>
+              <span class="stat__value" id="countAbsent">2</span>
+            </span>
+            <span class="stat__label">Ausentes</span>
+          </div>
+        </div>
+        <div class="progress">
+          <div class="progress__track" role="progressbar" aria-label="Avance del pase de lista" aria-valuemin="0" aria-valuemax="12" aria-valuenow="8" id="progressTrack">
+            <div class="progress__fill" id="progressFill"></div>
+          </div>
+          <span class="progress__text" id="progressText">8/12</span>
+        </div>
+      </div>
+
+      <ul class="roster" id="roster" aria-label="Alumnos del grupo 3° B"></ul>
+
+      <div class="dock">
+        <button type="button" class="btn btn--primary" id="markAllBtn">
+          <svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M4.5 12.6 9.2 17.3 19.5 6.7" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
+          Marcar presentes
+        </button>
+        <button type="button" class="btn btn--ghost" id="resetBtn">Reiniciar</button>
+      </div>
+
+      <div class="snackbar" id="snackbar" role="status" aria-live="polite" aria-atomic="true" hidden>
+        <span class="snackbar__text" id="snackbarText"></span>
+        <button type="button" class="snackbar__action" id="undoBtn">Deshacer</button>
+      </div>
+
+      <div class="sheet-backdrop" id="sheetBackdrop" hidden>
+        <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" aria-describedby="sheet-hint">
+          <span class="sheet__handle" aria-hidden="true"></span>
+          <h3 id="sheet-title">Agregar alumno</h3>
+          <p class="sheet__hint" id="sheet-hint">Se suma al final de la lista con estado Ausente.</p>
+          <form id="addForm" novalidate>
+            <div class="field">
+              <label for="studentName">Nombre y apellido</label>
+              <input type="text" id="studentName" name="studentName" placeholder="Ej. Mariana Solís" autocomplete="off" aria-describedby="nameError">
+              <p class="field__error" id="nameError" role="alert" hidden>
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                  <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.2"></circle>
+                  <path d="M12 7.6v5.6M12 16.4v.2" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"></path>
+                </svg>
+                Escribe un nombre
+              </p>
+            </div>
+            <div class="sheet__actions">
+              <button type="button" class="btn btn--ghost" id="cancelAdd">Cancelar</button>
+              <button type="submit" class="btn btn--primary">Agregar</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <p class="stage-note" id="stageNote" aria-live="polite">
+    Prueba los tres botones de cada alumno, el botón «Deshacer» y la hoja «Agregar alumno».
+  </p>
+  </main>
+</div>
+
+<template id="tpl-icon-present">
+  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 13l4 4L19 7" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+</template>
+<template id="tpl-icon-late">
+  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.2" fill="none" stroke="currentColor" stroke-width="2.4"></circle><path d="M12 7.6V12l3.2 2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+</template>
+<template id="tpl-icon-absent">
+  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 7l10 10M17 7L7 17" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"></path></svg>
+</template>
+
+<script>
+(function () {
+  'use strict';
+
+  const STATE_META = {
+    present: { label: 'Presente', tpl: 'tpl-icon-present', action: 'Marcar como presente' },
+    late: { label: 'Retardo', tpl: 'tpl-icon-late', action: 'Marcar como retardo' },
+    absent: { label: 'Ausente', tpl: 'tpl-icon-absent', action: 'Marcar como ausente' }
+  };
+
+  const STATE_ORDER = ['present', 'late', 'absent'];
+
+  /* ---------- Seed roster: mid roll call ---------- */
+  const SEED = [
+    ['Ana Ruiz', 'present'],
+    ['Bruno Salas', 'present'],
+    ['Carla Méndez', 'late'],
+    ['Diego Ortiz', 'present'],
+    ['Elena Vargas', 'absent'],
+    ['Fabián Cruz', 'present'],
+    ['Gabriela Ríos', 'present'],
+    ['Hugo Navarro', 'late'],
+    ['Itzel Ramos', 'present'],
+    ['Javier Peña', 'absent'],
+    ['Karla Domínguez', 'present'],
+    ['Luis Beltrán', 'present']
+  ];
+
+  let students = SEED.map(function (pair, index) {
+    return { id: 's' + (index + 1), name: pair[0], state: pair[1] };
+  });
+  let snapshot = null;
+  let snackTimer = null;
+
+  /* ---------- Elements ---------- */
+  const roster = document.getElementById('roster');
+  const countPresent = document.getElementById('countPresent');
+  const countLate = document.getElementById('countLate');
+  const countAbsent = document.getElementById('countAbsent');
+  const progressFill = document.getElementById('progressFill');
+  const progressTrack = document.getElementById('progressTrack');
+  const progressText = document.getElementById('progressText');
+  const snackbar = document.getElementById('snackbar');
+  const snackbarText = document.getElementById('snackbarText');
+  const undoBtn = document.getElementById('undoBtn');
+  const addStudentBtn = document.getElementById('addStudentBtn');
+  const sheetBackdrop = document.getElementById('sheetBackdrop');
+  const addForm = document.getElementById('addForm');
+  const nameInput = document.getElementById('studentName');
+  const nameError = document.getElementById('nameError');
+  const cancelAdd = document.getElementById('cancelAdd');
+  const markAllBtn = document.getElementById('markAllBtn');
+  const resetBtn = document.getElementById('resetBtn');
+  const startRollCall = document.getElementById('startRollCall');
+  const rollCallPhone = document.getElementById('rollCallPhone');
+  const stageNote = document.getElementById('stageNote');
+
+  let lastFocus = null;
+
+  /* ---------- Helpers ---------- */
+  const iconCache = {};
+
+  function cloneIcon(templateId) {
+    if (!iconCache[templateId]) {
+      const holder = document.getElementById(templateId);
+      iconCache[templateId] = holder ? holder.content.firstElementChild : null;
+    }
+    const source = iconCache[templateId];
+    return source ? source.cloneNode(true) : document.createTextNode('');
+  }
+
+  function cloneRoster(list) {
+    return list.map(function (student) {
+      return { id: student.id, name: student.name, state: student.state };
+    });
+  }
+
+  function findByKey(key) {
+    for (let i = 0; i < students.length; i += 1) {
+      if (students[i].id === key.id) { return students[i]; }
+    }
+    return null;
+  }
+
+  function takeSnapshot() {
+    snapshot = cloneRoster(students);
+  }
+
+  function showSnackbar(message) {
+    snackbar.hidden = false;
+    snackbarText.textContent = message;
+    if (snackTimer) { clearTimeout(snackTimer); }
+    snackTimer = setTimeout(function () {
+      snackbar.hidden = true;
+      snackTimer = null;
+    }, 7000);
+  }
+
+  function hideSnackbar() {
+    snackbar.hidden = true;
+    snackbarText.textContent = '';
+    if (snackTimer) {
+      clearTimeout(snackTimer);
+      snackTimer = null;
+    }
+  }
+
+  /* ---------- Rendering (DOM nodes only, no HTML strings) ---------- */
+  function buildToggle(student, key) {
+    const meta = STATE_META[key];
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'tog tog--' + key;
+    button.dataset.state = key;
+    button.setAttribute('aria-pressed', student.state === key ? 'true' : 'false');
+    button.setAttribute('aria-label', meta.action + ' a ' + student.name);
+    button.appendChild(cloneIcon(meta.tpl));
+    return button;
+  }
+
+  function buildRow(student) {
+    const meta = STATE_META[student.state];
+
+    const row = document.createElement('li');
+    row.className = 'row row--' + student.state;
+    row.dataset.id = student.id;
+
+    const main = document.createElement('div');
+    main.className = 'row__main';
+
+    const name = document.createElement('p');
+    name.className = 'row__name';
+    name.textContent = student.name;
+
+    const tag = document.createElement('span');
+    tag.className = 'tag tag--' + student.state;
+    tag.appendChild(cloneIcon(meta.tpl));
+    const tagText = document.createElement('span');
+    tagText.textContent = meta.label;
+    tag.appendChild(tagText);
+
+    main.appendChild(name);
+    main.appendChild(tag);
+
+    const actions = document.createElement('div');
+    actions.className = 'row__actions';
+    actions.setAttribute('role', 'group');
+    actions.setAttribute('aria-label', 'Estado de ' + student.name);
+    STATE_ORDER.forEach(function (key) {
+      actions.appendChild(buildToggle(student, key));
+    });
+
+    row.appendChild(main);
+    row.appendChild(actions);
+    return row;
+  }
+
+  function syncSummary() {
+    let present = 0;
+    let late = 0;
+    let absent = 0;
+
+    students.forEach(function (student) {
+      if (student.state === 'present') { present += 1; }
+      else if (student.state === 'late') { late += 1; }
+      else { absent += 1; }
+    });
+
+    const total = students.length;
+    const percent = total === 0 ? 0 : Math.round((present / total) * 100);
+
+    countPresent.textContent = String(present);
+    countLate.textContent = String(late);
+    countAbsent.textContent = String(absent);
+    progressFill.style.width = percent + '%';
+    progressTrack.setAttribute('aria-valuenow', String(present));
+    progressTrack.setAttribute('aria-valuemax', String(total));
+    progressTrack.setAttribute('aria-valuetext', present + ' de ' + total + ' presentes');
+    progressText.textContent = present + '/' + total;
+  }
+
+  function render(focusKey) {
+    const scrollTop = roster.scrollTop;
+    const fragment = document.createDocumentFragment();
+    students.forEach(function (student) {
+      fragment.appendChild(buildRow(student));
+    });
+    roster.replaceChildren(fragment);
+    roster.scrollTop = scrollTop;
+    syncSummary();
+
+    if (focusKey) {
+      const target = findByKey(focusKey);
+      if (target) {
+        const selector = '[data-id="' + target.id + '"] .tog[data-state="' + focusKey.state + '"]';
+        const button = roster.querySelector(selector);
+        if (button) { button.focus({ preventScroll: true }); }
+      }
+    }
+  }
+
+  /* ---------- State changes ---------- */
+  roster.addEventListener('click', function (event) {
+    const button = event.target.closest('.tog');
+    if (!button || !roster.contains(button)) { return; }
+
+    const row = button.closest('.row');
+    if (!row) { return; }
+
+    const student = findByKey({ id: row.getAttribute('data-id') });
+    if (!student) { return; }
+
+    const nextState = button.getAttribute('data-state');
+    if (!STATE_META[nextState] || student.state === nextState) { return; }
+
+    takeSnapshot();
+    student.state = nextState;
+    render({ id: student.id, state: nextState });
+    showSnackbar(student.name + ' · ' + STATE_META[nextState].label);
+  });
+
+  markAllBtn.addEventListener('click', function () {
+    takeSnapshot();
+    students.forEach(function (student) { student.state = 'present'; });
+    render(null);
+    showSnackbar('Todo el grupo marcado como presente.');
+  });
+
+  resetBtn.addEventListener('click', function () {
+    takeSnapshot();
+    students.forEach(function (student) { student.state = 'absent'; });
+    render(null);
+    showSnackbar('Lista reiniciada en ausente.');
+  });
+
+  undoBtn.addEventListener('click', function () {
+    if (!snapshot) { hideSnackbar(); return; }
+    students = cloneRoster(snapshot);
+    snapshot = null;
+    render(null);
+    hideSnackbar();
+    stageNote.textContent = 'Cambio deshecho: la lista volvió al estado anterior.';
+  });
+
+  /* ---------- Add student sheet ---------- */
+  function setFieldError(show) {
+    nameError.hidden = !show;
+    nameInput.setAttribute('aria-invalid', show ? 'true' : 'false');
+  }
+
+  /* Keep every control behind the modal out of the tab order. */
+  function setBackgroundInert(on) {
+    [roster, addStudentBtn, markAllBtn, resetBtn, snackbar].forEach(function (node) {
+      if (on) { node.setAttribute('inert', ''); }
+      else { node.removeAttribute('inert'); }
+    });
+  }
+
+  function openSheet() {
+    lastFocus = document.activeElement;
+    sheetBackdrop.hidden = false;
+    setFieldError(false);
+    nameInput.value = '';
+    setBackgroundInert(true);
+    nameInput.focus({ preventScroll: true });
+  }
+
+  function closeSheet() {
+    sheetBackdrop.hidden = true;
+    setBackgroundInert(false);
+    if (lastFocus && typeof lastFocus.focus === 'function') {
+      lastFocus.focus({ preventScroll: true });
+    }
+    lastFocus = null;
+  }
+
+  addStudentBtn.addEventListener('click', openSheet);
+  cancelAdd.addEventListener('click', closeSheet);
+
+  sheetBackdrop.addEventListener('click', function (event) {
+    if (event.target === sheetBackdrop) { closeSheet(); }
+  });
+
+  nameInput.addEventListener('input', function () {
+    if (nameInput.value.trim().length > 0) { setFieldError(false); }
+  });
+
+  addForm.addEventListener('submit', function (event) {
+    event.preventDefault();
+    const name = nameInput.value.trim();
+
+    if (name.length === 0) {
+      setFieldError(true);
+      nameInput.focus({ preventScroll: true });
+      return;
+    }
+
+    takeSnapshot();
+    students.push({
+      id: 'n' + Date.now(),
+      name: name,
+      state: 'absent'
+    });
+
+    closeSheet();
+    render(null);
+    roster.scrollTop = roster.scrollHeight;
+    showSnackbar('Se agregó a ' + name + ' como ausente.');
+    stageNote.textContent = name + ' se agregó al final de la lista.';
+  });
+
+  document.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape' && !sheetBackdrop.hidden) {
+      event.preventDefault();
+      closeSheet();
+    }
+  });
+
+  /* ---------- Cover -> roll call bridge ---------- */
+  startRollCall.addEventListener('click', function () {
+    const alreadyTargeted = rollCallPhone.classList.contains('is-target');
+    rollCallPhone.classList.add('is-target');
+    stageNote.textContent = 'Listo: el pase de lista está abierto en el teléfono de la derecha.';
+
+    window.setTimeout(function () {
+      rollCallPhone.classList.remove('is-target');
+    }, 2400);
+
+    if (!alreadyTargeted) {
+      const firstRow = roster.querySelector('.tog[aria-pressed="true"]');
+      if (firstRow) { firstRow.focus({ preventScroll: true }); }
+    }
+  });
+
+  render(null);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,2146 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Presente · Aula Nocturna — Rediseño ITTUX</title>
+<style>
+  /* ------------------------------------------------------------------
+     Tokens — Direction 02 "Aula Nocturna"
+     Modern CS/engineering dark surface: midnight canvas, slate cards,
+     electric cyan accent, luminous status trio.
+     ------------------------------------------------------------------ */
+  :root {
+    --studio: #050811;
+    --canvas: #090E1A;
+    --canvas-deep: #070C16;
+    --surface: #131C31;
+    --surface-2: #1B2642;
+    --surface-3: #111A2E;
+
+    --ink: #F8FAFC;
+    --ink-soft: #CBD5E1;
+    --muted: #94A3B8;
+
+    --cyan: #06B6D4;
+    --cyan-bright: #22D3EE;
+    --cyan-ring: #67E8F9;
+    --deep-ink: #042F2E;
+
+    --emerald: #10B981;
+    --emerald-bright: #34D399;
+    --amber: #F59E0B;
+    --amber-bright: #FBBF24;
+    --rose: #F43F5E;
+    --rose-bright: #FB7185;
+
+    --line: rgba(148, 163, 184, .16);
+    --line-strong: rgba(148, 163, 184, .30);
+
+    --sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+
+    --radius-phone: 36px;
+  }
+
+  /* Status roles: border, glow, badge, avatar. Never color alone —
+     every status also carries a distinct icon glyph plus a text label. */
+  [data-status="present"] {
+    --s: var(--emerald);
+    --s-bright: var(--emerald-bright);
+    --s-border: rgba(52, 211, 153, .55);
+    --s-glow: rgba(16, 185, 129, .34);
+    --s-badge-bg: rgba(16, 185, 129, .18);
+    --s-badge-ink: #6EE7B7;
+    --s-avatar-a: #34D399;
+    --s-avatar-b: #10B981;
+    --s-avatar-ink: #04231A;
+  }
+  [data-status="late"] {
+    --s: var(--amber);
+    --s-bright: var(--amber-bright);
+    --s-border: rgba(251, 191, 36, .55);
+    --s-glow: rgba(245, 158, 11, .34);
+    --s-badge-bg: rgba(245, 158, 11, .18);
+    --s-badge-ink: #FCD34D;
+    --s-avatar-a: #FCD34D;
+    --s-avatar-b: #F59E0B;
+    --s-avatar-ink: #2B1B02;
+  }
+  [data-status="absent"] {
+    --s: var(--rose);
+    --s-bright: var(--rose-bright);
+    --s-border: rgba(251, 113, 133, .55);
+    --s-glow: rgba(244, 63, 94, .30);
+    --s-badge-bg: rgba(244, 63, 94, .18);
+    --s-badge-ink: #FDA4AF;
+    --s-avatar-a: #FB7185;
+    --s-avatar-b: #F43F5E;
+    --s-avatar-ink: #31060F;
+  }
+
+  /* Light theme tokens (Campus Pulse palette) */
+  :root[data-theme="light"] {
+    --studio: #EEF3FA;
+    --canvas: #F2F6FC;
+    --canvas-deep: #E8EFFA;
+    --surface: #FFFFFF;
+    --surface-2: #F8FAFF;
+    --surface-3: #FFFFFF;
+
+    --ink: #0F172A;
+    --ink-soft: #334155;
+    --muted: #5A6A80;
+
+    --cyan: #2563EB;
+    --cyan-bright: #1D4ED8;
+    --cyan-ring: #1D4ED8;
+    --deep-ink: #FFFFFF;
+
+    --emerald: #059669;
+    --emerald-bright: #047857;
+    --amber: #D97706;
+    --amber-bright: #92400E;
+    --rose: #E11D48;
+    --rose-bright: #BE123C;
+
+    --line: #E2EAF4;
+    --line-strong: #CBD5E1;
+  }
+
+  :root[data-theme="light"] [data-status="present"] {
+    --s-border: rgba(5, 150, 105, .36);
+    --s-glow: rgba(5, 150, 105, .10);
+    --s-badge-bg: #D1FAE5;
+    --s-badge-ink: #047857;
+    --s-avatar-a: #34D399;
+    --s-avatar-b: #059669;
+    --s-avatar-ink: #FFFFFF;
+  }
+  :root[data-theme="light"] [data-status="late"] {
+    --s-border: rgba(217, 119, 6, .40);
+    --s-glow: rgba(217, 119, 6, .10);
+    --s-badge-bg: #FEF3C7;
+    --s-badge-ink: #92400E;
+    --s-avatar-a: #FBBF24;
+    --s-avatar-b: #D97706;
+    --s-avatar-ink: #2B1B02;
+  }
+  :root[data-theme="light"] [data-status="absent"] {
+    --s-border: rgba(225, 29, 72, .36);
+    --s-glow: rgba(225, 29, 72, .10);
+    --s-badge-bg: #FFE4E6;
+    --s-badge-ink: #BE123C;
+    --s-avatar-a: #FB7185;
+    --s-avatar-b: #E11D48;
+    --s-avatar-ink: #FFFFFF;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body { margin: 0; }
+
+  body {
+    min-height: 100vh;
+    padding: 44px 16px 72px;
+    background:
+      radial-gradient(130% 90% at 50% -10%, #0B1428 0%, var(--studio) 58%) fixed,
+      var(--studio);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 16px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px; height: 1px;
+    padding: 0; margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  :where(button, input):focus-visible {
+    outline: 3px solid var(--cyan-ring);
+    outline-offset: 2px;
+  }
+
+  /* ------------------------------------------------------------------
+     Studio canvas — 860px presentation surface
+     ------------------------------------------------------------------ */
+  .studio {
+    width: 860px;
+    max-width: 100%;
+    margin: 0 auto;
+  }
+
+  .studio-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+    padding: 0 2px;
+    margin-bottom: 26px;
+  }
+
+  .studio-eyebrow {
+    margin: 0 0 7px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    color: var(--cyan-bright);
+  }
+
+  .studio-title {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -.015em;
+    color: var(--ink);
+  }
+
+  .studio-note {
+    margin: 6px 0 0;
+    max-width: 44ch;
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+
+  .studio-hint {
+    margin: 0;
+    font-size: 11.5px;
+    color: var(--muted);
+    text-align: right;
+  }
+
+  .studio-hint strong {
+    color: var(--ink-soft);
+    font-weight: 650;
+  }
+
+  .stage {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 20px;
+  }
+
+  /* ------------------------------------------------------------------
+     Phone shell
+     ------------------------------------------------------------------ */
+  .phone {
+    position: relative;
+    width: 390px;
+    height: 820px;
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: var(--radius-phone);
+    background: var(--canvas);
+    box-shadow:
+      0 0 0 1px var(--line-strong),
+      0 30px 70px -24px rgba(0, 0, 0, .92),
+      0 0 90px -50px rgba(34, 211, 238, .55);
+    transition: box-shadow .35s ease;
+  }
+
+  .phone.is-spotlight {
+    box-shadow:
+      0 0 0 2px var(--cyan-bright),
+      0 0 64px -12px rgba(34, 211, 238, .75),
+      0 30px 70px -24px rgba(0, 0, 0, .92);
+  }
+
+  .statusbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex: 0 0 auto;
+    padding: 11px 22px 0;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: .01em;
+    color: var(--ink-soft);
+  }
+
+  .statusbar svg { display: block; }
+
+  /* ------------------------------------------------------------------
+     Left phone — Portada ITTUX
+     ------------------------------------------------------------------ */
+  .phone--cover {
+    background: linear-gradient(180deg, #0A1122 0%, var(--canvas) 56%, var(--canvas-deep) 100%);
+  }
+
+  .cover-glow {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(230px 230px at 50% 17%, rgba(6, 182, 212, .30), transparent 70%),
+      radial-gradient(280px 220px at 84% 60%, rgba(16, 185, 129, .18), transparent 72%),
+      radial-gradient(220px 190px at 10% 80%, rgba(34, 211, 238, .13), transparent 70%);
+  }
+
+  .cover {
+    position: relative;
+    z-index: 1;
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    padding: 8px 26px 26px;
+    text-align: center;
+  }
+
+  .emblem {
+    display: grid;
+    place-items: center;
+    width: 112px;
+    height: 112px;
+    border-radius: 50%;
+    background: #FFFFFF;
+    box-shadow:
+      0 0 0 1px rgba(255, 255, 255, .85),
+      0 18px 44px -14px rgba(6, 182, 212, .60),
+      0 0 70px -8px rgba(34, 211, 238, .38);
+  }
+
+  .emblem svg {
+    display: block;
+    width: 78px;
+    height: 78px;
+  }
+
+  .cover-eyebrow {
+    margin: 6px 0 0;
+    font-size: 10px;
+    font-weight: 650;
+    letter-spacing: .13em;
+    line-height: 1.6;
+    color: var(--muted);
+  }
+
+  .cover-title {
+    margin: -2px 0 0;
+    font-size: 44px;
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: .055em;
+    color: var(--ink);
+  }
+
+  .cover-tag {
+    margin: 0;
+    padding: 6px 13px;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    background: rgba(148, 163, 184, .09);
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: .01em;
+    color: var(--ink-soft);
+  }
+
+  .preview {
+    width: 100%;
+    margin-top: 10px;
+    padding: 13px 14px 12px;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: linear-gradient(160deg, rgba(27, 38, 66, .92), rgba(19, 28, 49, .92));
+    text-align: left;
+  }
+
+  .preview-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .preview-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .09em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+
+  .preview-live {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--emerald-bright);
+  }
+
+  .preview-live i {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--emerald-bright);
+    box-shadow: 0 0 0 3px rgba(52, 211, 153, .20);
+  }
+
+  .preview-states {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .ps {
+    flex: 1 1 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    min-width: 0;
+    padding: 7px 4px;
+    border: 1px solid var(--s-border);
+    border-radius: 10px;
+    background: var(--s-badge-bg);
+    font-size: 11px;
+    font-weight: 650;
+    letter-spacing: -.01em;
+    color: var(--s-badge-ink);
+    white-space: nowrap;
+  }
+
+  .ps svg {
+    width: 11px;
+    height: 11px;
+    flex: 0 0 auto;
+  }
+
+  .preview-date {
+    margin: 9px 0 0;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+  }
+
+  .preview-meta {
+    margin: 2px 0 0;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    color: var(--muted);
+  }
+
+  .cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    width: 100%;
+    min-height: 54px;
+    margin-top: 6px;
+    padding: 0 22px;
+    border: 0;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #38DDF1 0%, var(--cyan-bright) 45%, var(--cyan) 100%);
+    color: var(--deep-ink);
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 750;
+    letter-spacing: -.005em;
+    cursor: pointer;
+    box-shadow: 0 14px 32px -14px rgba(34, 211, 238, .85);
+    transition: transform .12s ease, box-shadow .2s ease, filter .2s ease;
+  }
+
+  .cta:hover { filter: brightness(1.06); }
+
+  .cta:active { transform: scale(.985); }
+
+  .cta svg {
+    width: 16px;
+    height: 16px;
+    flex: 0 0 auto;
+  }
+
+  .cta:focus-visible {
+    outline: 3px solid var(--ink);
+    outline-offset: 3px;
+  }
+
+  .cover-foot {
+    margin: 2px 0 0;
+    font-size: 10.5px;
+    letter-spacing: .02em;
+    color: var(--muted);
+  }
+
+  /* ------------------------------------------------------------------
+     Right phone — Pase de lista
+     ------------------------------------------------------------------ */
+  .app-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex: 0 0 auto;
+    padding: 10px 14px 12px;
+  }
+
+  .app-bar-titles { min-width: 0; }
+
+  .app-title {
+    margin: 0;
+    font-size: 19px;
+    font-weight: 750;
+    line-height: 1.15;
+    letter-spacing: -.02em;
+    color: var(--ink);
+  }
+
+  .app-group {
+    margin: 3px 0 0;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: -.005em;
+    color: var(--cyan-bright);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .app-date {
+    margin: 1px 0 0;
+    font-size: 10.5px;
+    font-weight: 500;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .app-bar-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex: 0 0 auto;
+  }
+
+  .theme-toggle {
+    display: inline-grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 1px solid var(--line-strong);
+    border-radius: 13px;
+    background: var(--surface);
+    color: var(--cyan-bright);
+    cursor: pointer;
+    transition: background .18s ease, border-color .18s ease, color .18s ease, transform .12s ease;
+  }
+
+  .theme-toggle:hover {
+    background: var(--surface-2);
+    border-color: rgba(34, 211, 238, .45);
+    color: var(--ink);
+  }
+
+  .theme-toggle:active { transform: scale(.94); }
+
+  .theme-toggle svg {
+    display: block;
+    width: 18px;
+    height: 18px;
+  }
+
+  .toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    min-height: 44px;
+    padding: 0 9px;
+    border: 1px solid var(--line-strong);
+    border-radius: 13px;
+    background: var(--surface);
+    color: var(--ink-soft);
+    font-family: inherit;
+    font-size: 11.5px;
+    font-weight: 650;
+    letter-spacing: .01em;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background .18s ease, border-color .18s ease, color .18s ease;
+  }
+
+  .toggle:hover {
+    background: var(--surface-2);
+    border-color: rgba(34, 211, 238, .45);
+    color: var(--ink);
+  }
+
+  .toggle svg {
+    display: block;
+    width: 14px;
+    height: 14px;
+    flex: 0 0 auto;
+    color: var(--cyan-bright);
+  }
+
+  .toggle-icon {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .add {
+    display: inline-grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 1px solid rgba(34, 211, 238, .55);
+    border-radius: 13px;
+    background: rgba(34, 211, 238, .14);
+    color: var(--cyan-bright);
+    cursor: pointer;
+    transition: background .18s ease, transform .12s ease;
+  }
+
+  .add:hover { background: rgba(34, 211, 238, .24); }
+
+  .add:active { transform: scale(.94); }
+
+  .add svg { width: 18px; height: 18px; }
+
+  /* Live telemetry strip ------------------------------------------------ */
+  .telemetry {
+    flex: 0 0 auto;
+    margin: 0 16px 12px;
+    padding: 12px 14px 13px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: linear-gradient(155deg, var(--surface-2), var(--surface));
+  }
+
+  .tel-top {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .tel-ratio {
+    display: flex;
+    align-items: baseline;
+    gap: 3px;
+    margin: 0;
+    font-family: var(--mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 27px;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -.03em;
+    color: var(--ink);
+  }
+
+  .tel-sep {
+    color: var(--muted);
+    font-weight: 500;
+  }
+
+  #countTotal { color: var(--muted); }
+
+  .tel-ratio-label {
+    margin-left: 6px;
+    font-family: var(--sans);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0;
+    color: var(--muted);
+  }
+
+  .tel-pct {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+    margin: 0;
+  }
+
+  #pctValue {
+    font-family: var(--mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--cyan-bright);
+  }
+
+  .tel-pct-label {
+    font-size: 9.5px;
+    font-weight: 650;
+    letter-spacing: .10em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .bar {
+    display: flex;
+    gap: 3px;
+    height: 8px;
+    margin-top: 11px;
+  }
+
+  .bar-seg {
+    flex: 1 1 0;
+    min-width: 2px;
+    border-radius: 3px;
+    background: rgba(148, 163, 184, .22);
+    transition: background .2s ease;
+  }
+
+  .bar-seg[data-status="present"] { background: var(--emerald); }
+  .bar-seg[data-status="late"]    { background: var(--amber); }
+  .bar-seg[data-status="absent"]  { background: var(--rose); }
+
+  .tel-counts {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin: 10px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .tel-counts li {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-family: var(--mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: -.01em;
+  }
+
+  .tel-counts svg {
+    width: 11px;
+    height: 11px;
+    flex: 0 0 auto;
+  }
+
+  .tel-counts li[data-status="present"] { color: var(--emerald-bright); }
+  .tel-counts li[data-status="late"]    { color: var(--amber-bright); }
+  .tel-counts li[data-status="absent"]  { color: var(--rose-bright); }
+
+  /* Roster ------------------------------------------------------------- */
+  .roster {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    align-content: start;
+    padding: 2px 16px 14px;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(148, 163, 184, .35) transparent;
+  }
+
+  .roster::-webkit-scrollbar { width: 6px; }
+
+  .roster::-webkit-scrollbar-thumb {
+    border-radius: 3px;
+    background: rgba(148, 163, 184, .35);
+  }
+
+  .roster--list {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .roster-item {
+    position: relative;
+    display: flex;
+    min-width: 0;
+  }
+
+  /* Student tile — 2-column tactile grid */
+  .tile {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    width: 100%;
+    min-height: 76px;
+    padding: 9px 10px 10px;
+    border: 1px solid var(--s-border);
+    border-left-width: 3px;
+    border-radius: 14px;
+    background: var(--surface);
+    font-family: inherit;
+    text-align: left;
+    color: inherit;
+    cursor: pointer;
+    box-shadow: inset 0 0 14px -6px var(--s-glow), 0 10px 24px -20px var(--s-glow);
+    transition: transform .12s ease, background .18s ease, border-color .18s ease, box-shadow .18s ease;
+  }
+
+  .tile:hover {
+    background: var(--surface-2);
+    box-shadow: inset 0 0 16px -4px var(--s-glow), 0 12px 26px -16px var(--s-glow);
+  }
+
+  .tile:active { transform: scale(.968); }
+
+  .tile-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .avatar {
+    display: inline-grid;
+    place-items: center;
+    flex: 0 0 auto;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: linear-gradient(140deg, var(--s-avatar-a), var(--s-avatar-b));
+    color: var(--s-avatar-ink);
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: .02em;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+    padding: 3px 7px;
+    border-radius: 999px;
+    background: var(--s-badge-bg);
+    color: var(--s-badge-ink);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .005em;
+    white-space: nowrap;
+  }
+
+  .badge svg {
+    width: 10px;
+    height: 10px;
+    flex: 0 0 auto;
+  }
+
+  .tile-name {
+    display: block;
+    padding-right: 30px;
+    font-size: 13px;
+    font-weight: 650;
+    line-height: 1.3;
+    letter-spacing: -.008em;
+    color: var(--ink);
+    overflow-wrap: break-word;
+  }
+
+  /* Student row — single-column compact list */
+  .row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 54px;
+    padding: 9px 44px 9px 11px;
+    border: 1px solid var(--s-border);
+    border-left-width: 3px;
+    border-radius: 12px;
+    background: var(--surface);
+    font-family: inherit;
+    text-align: left;
+    color: inherit;
+    cursor: pointer;
+    transition: transform .12s ease, background .18s ease;
+  }
+
+  .row:hover { background: var(--surface-2); }
+
+  .row:active { transform: scale(.985); }
+
+  .row-name {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-size: 13.5px;
+    font-weight: 650;
+    letter-spacing: -.008em;
+    color: var(--ink);
+    overflow-wrap: break-word;
+  }
+
+  .remove-btn {
+    position: absolute;
+    right: 6px;
+    bottom: 6px;
+    z-index: 2;
+    display: inline-grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    transition: background .16s ease, border-color .16s ease, color .16s ease, transform .12s ease;
+  }
+
+  .remove-btn svg {
+    display: block;
+    width: 14px;
+    height: 14px;
+  }
+
+  .remove-btn:hover {
+    background: rgba(244, 63, 94, .18);
+    border-color: rgba(251, 113, 133, .45);
+    color: #FDA4AF;
+  }
+
+  .remove-btn:active { transform: scale(.92); }
+
+  .remove-btn:focus-visible {
+    outline: 3px solid var(--rose-bright);
+    outline-offset: 1px;
+    background: rgba(244, 63, 94, .18);
+    color: #FDA4AF;
+  }
+
+  .roster--list .remove-btn {
+    top: 50%;
+    bottom: auto;
+    right: 7px;
+    width: 32px;
+    height: 32px;
+    transform: translateY(-50%);
+  }
+
+  .roster--list .remove-btn:active { transform: translateY(-50%) scale(.92); }
+
+  .roster-empty {
+    grid-column: 1 / -1;
+    padding: 24px 16px;
+    border: 1px dashed var(--line-strong);
+    border-radius: 14px;
+    background: var(--surface);
+    text-align: center;
+  }
+
+  .roster-empty-title {
+    margin: 0;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .roster-empty-sub {
+    margin: 5px 0 0;
+    font-size: 11.5px;
+    line-height: 1.45;
+    color: var(--muted);
+  }
+
+  /* Bottom pill dock --------------------------------------------------- */
+  .dock {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 16px 15px;
+    border-top: 1px solid var(--line);
+    background: linear-gradient(to top, #0A1120 45%, rgba(10, 17, 32, .90));
+  }
+
+  .btn-all {
+    flex: 1 1 auto;
+    min-height: 48px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 999px;
+    background: linear-gradient(135deg, var(--cyan-bright), var(--emerald));
+    color: #04231A;
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 750;
+    letter-spacing: -.005em;
+    cursor: pointer;
+    box-shadow: 0 12px 26px -14px rgba(34, 211, 238, .8);
+    transition: transform .12s ease, filter .18s ease;
+  }
+
+  .btn-all:hover { filter: brightness(1.06); }
+
+  .btn-all:active { transform: scale(.98); }
+
+  .btn-all:focus-visible {
+    outline: 3px solid var(--ink);
+    outline-offset: 3px;
+  }
+
+  .btn-reset {
+    flex: 0 0 auto;
+    min-height: 48px;
+    padding: 0 17px;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    background: var(--surface-2);
+    color: var(--ink-soft);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 650;
+    cursor: pointer;
+    transition: background .18s ease, color .18s ease, transform .12s ease;
+  }
+
+  .btn-reset:hover {
+    background: #22304F;
+    color: var(--ink);
+  }
+
+  .btn-reset:active { transform: scale(.98); }
+
+  /* Add-student bottom sheet ------------------------------------------- */
+  .scrim {
+    position: absolute;
+    inset: 0;
+    z-index: 40;
+    background: rgba(3, 6, 14, .68);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity .28s ease, visibility 0s linear .28s;
+  }
+
+  .scrim.is-open {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity .28s ease, visibility 0s;
+  }
+
+  .sheet {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 50;
+    padding: 10px 18px 20px;
+    border-top: 1px solid var(--line-strong);
+    border-radius: 26px 26px 0 0;
+    background: var(--surface-3);
+    box-shadow: 0 -26px 60px -24px rgba(0, 0, 0, .95);
+    transform: translateY(104%);
+    visibility: hidden;
+    transition: transform .3s cubic-bezier(.2, .9, .25, 1), visibility 0s linear .3s;
+  }
+
+  .sheet.is-open {
+    transform: translateY(0);
+    visibility: visible;
+    transition: transform .3s cubic-bezier(.2, .9, .25, 1), visibility 0s;
+  }
+
+  .sheet-grab {
+    width: 38px;
+    height: 4px;
+    margin: 0 auto 14px;
+    border-radius: 2px;
+    background: rgba(148, 163, 184, .45);
+  }
+
+  .sheet-title {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 750;
+    letter-spacing: -.02em;
+    color: var(--ink);
+  }
+
+  .sheet-sub {
+    margin: 5px 0 16px;
+    font-size: 11.5px;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+
+  .field-label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 11px;
+    font-weight: 650;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+
+  .field-input {
+    display: block;
+    width: 100%;
+    min-height: 48px;
+    padding: 0 13px;
+    border: 1px solid var(--line-strong);
+    border-radius: 12px;
+    background: #0B1222;
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 550;
+    transition: border-color .18s ease, background .18s ease;
+  }
+
+  .field-input::placeholder { color: #7C8BA1; }
+
+  .field-input:focus-visible {
+    outline: 3px solid var(--cyan-ring);
+    outline-offset: 2px;
+    border-color: var(--cyan);
+  }
+
+  .field-input[aria-invalid="true"] { border-color: var(--rose); }
+
+  .field-error {
+    margin: 7px 0 0;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #FDA4AF;
+  }
+
+  .field-error[hidden] { display: none; }
+
+  .sheet-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 16px;
+  }
+
+  .btn-ghost {
+    flex: 0 0 auto;
+    min-height: 48px;
+    padding: 0 18px;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--ink-soft);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 650;
+    cursor: pointer;
+  }
+
+  .btn-ghost:hover { background: rgba(148, 163, 184, .10); }
+
+  .btn-confirm {
+    flex: 1 1 auto;
+    min-height: 48px;
+    padding: 0 18px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--cyan-bright);
+    color: var(--deep-ink);
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 750;
+    cursor: pointer;
+  }
+
+  .btn-confirm:hover { filter: brightness(1.07); }
+
+  .btn-confirm:focus-visible {
+    outline: 3px solid var(--ink);
+    outline-offset: 3px;
+  }
+
+  /* Undo snackbar ------------------------------------------------------ */
+  .snackbar {
+    position: absolute;
+    left: 14px;
+    right: 14px;
+    bottom: 86px;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 8px 6px 14px;
+    border: 1px solid rgba(34, 211, 238, .40);
+    border-radius: 14px;
+    background: var(--surface-2);
+    box-shadow: 0 20px 40px -18px rgba(0, 0, 0, .95);
+    opacity: 0;
+    transform: translateY(10px);
+    pointer-events: none;
+    transition: opacity .24s ease, transform .24s ease;
+  }
+
+  .snackbar.is-open {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+
+  .snackbar-msg {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.35;
+    color: var(--ink-soft);
+    overflow-wrap: break-word;
+  }
+
+  .snackbar-undo {
+    flex: 0 0 auto;
+    min-height: 44px;
+    padding: 0 13px;
+    border: 1px solid rgba(34, 211, 238, .45);
+    border-radius: 10px;
+    background: rgba(34, 211, 238, .16);
+    color: var(--cyan-ring);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 750;
+    cursor: pointer;
+    transition: background .18s ease;
+  }
+
+  .snackbar-undo:hover { background: rgba(34, 211, 238, .28); }
+
+  .snackbar-undo[hidden] { display: none; }
+
+  .noscript {
+    margin: 26px 0 0;
+    text-align: center;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  /* ------------------------------------------------------------------
+     Light mode overrides (Campus Pulse surface treatment)
+     ------------------------------------------------------------------ */
+  :root[data-theme="light"] body {
+    background:
+      radial-gradient(130% 90% at 50% -10%, #FFFFFF 0%, var(--studio) 62%) fixed,
+      var(--studio);
+  }
+
+  :root[data-theme="light"] .phone {
+    box-shadow:
+      0 0 0 1px var(--line-strong),
+      0 26px 56px -26px rgba(15, 23, 42, .26);
+  }
+
+  :root[data-theme="light"] .phone.is-spotlight {
+    box-shadow:
+      0 0 0 2.5px var(--cyan),
+      0 28px 60px -24px rgba(37, 99, 235, .36);
+  }
+
+  :root[data-theme="light"] .statusbar svg g { fill: #334155; }
+  :root[data-theme="light"] .statusbar svg rect[stroke] { stroke: #334155; }
+  :root[data-theme="light"] .statusbar svg rect[x="36"] { fill: #334155; }
+  :root[data-theme="light"] .statusbar svg rect[x="21.6"] { fill: #059669; }
+
+  :root[data-theme="light"] .phone--cover {
+    background: linear-gradient(180deg, #FFFFFF 0%, var(--canvas) 58%, var(--canvas-deep) 100%);
+  }
+
+  :root[data-theme="light"] .cover-glow {
+    background:
+      radial-gradient(230px 230px at 50% 17%, rgba(37, 99, 235, .14), transparent 70%),
+      radial-gradient(280px 220px at 84% 60%, rgba(5, 150, 105, .10), transparent 72%),
+      radial-gradient(220px 190px at 10% 80%, rgba(79, 70, 229, .10), transparent 70%);
+  }
+
+  :root[data-theme="light"] .emblem {
+    box-shadow:
+      0 0 0 1px #DEE8F8,
+      0 18px 40px -18px rgba(37, 99, 235, .45);
+  }
+
+  :root[data-theme="light"] .cover-tag {
+    background: var(--surface);
+  }
+
+  :root[data-theme="light"] .preview {
+    background: var(--surface);
+    box-shadow: 0 12px 28px -22px rgba(15, 23, 42, .35);
+  }
+
+  :root[data-theme="light"] .cta {
+    background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%);
+    color: #FFFFFF;
+    box-shadow: 0 14px 28px -14px rgba(37, 99, 235, .75);
+  }
+
+  :root[data-theme="light"] .theme-toggle:hover,
+  :root[data-theme="light"] .toggle:hover {
+    background: #EAF1FF;
+    border-color: var(--cyan);
+    color: var(--cyan-bright);
+  }
+
+  :root[data-theme="light"] .add {
+    border-color: var(--cyan);
+    background: var(--cyan);
+    color: #FFFFFF;
+    box-shadow: 0 8px 18px -10px rgba(37, 99, 235, .8);
+  }
+
+  :root[data-theme="light"] .add:hover { background: var(--cyan-bright); }
+
+  :root[data-theme="light"] .telemetry {
+    background: var(--surface);
+    box-shadow: 0 4px 16px -12px rgba(15, 23, 42, .20);
+  }
+
+  :root[data-theme="light"] .tile {
+    box-shadow: 0 2px 6px -4px rgba(15, 23, 42, .12);
+  }
+
+  :root[data-theme="light"] .tile:hover {
+    background: var(--surface-2);
+    box-shadow: 0 6px 14px -10px rgba(15, 23, 42, .20);
+  }
+
+  :root[data-theme="light"] .remove-btn:hover,
+  :root[data-theme="light"] .remove-btn:focus-visible {
+    background: #FFE4E6;
+    border-color: rgba(225, 29, 72, .28);
+    color: #BE123C;
+  }
+
+  :root[data-theme="light"] .dock {
+    background: var(--surface);
+  }
+
+  :root[data-theme="light"] .btn-all {
+    background: var(--cyan);
+    color: #FFFFFF;
+    box-shadow: 0 12px 24px -14px rgba(37, 99, 235, .85);
+  }
+
+  :root[data-theme="light"] .btn-reset {
+    background: var(--surface);
+    color: var(--ink);
+  }
+
+  :root[data-theme="light"] .btn-reset:hover {
+    background: #EAF1FF;
+    color: var(--cyan-bright);
+  }
+
+  :root[data-theme="light"] .scrim { background: rgba(15, 23, 42, .45); }
+
+  :root[data-theme="light"] .sheet {
+    box-shadow: 0 -24px 60px -24px rgba(15, 23, 42, .35);
+  }
+
+  :root[data-theme="light"] .field-input { background: var(--surface); }
+
+  :root[data-theme="light"] .field-input::placeholder { color: #64748B; }
+
+  :root[data-theme="light"] .field-error { color: var(--rose-bright); }
+
+  :root[data-theme="light"] .btn-ghost:hover { background: #EAF1FF; }
+
+  :root[data-theme="light"] .btn-confirm {
+    background: var(--cyan);
+    color: #FFFFFF;
+  }
+
+  :root[data-theme="light"] .snackbar {
+    border-color: transparent;
+    background: #0F172A;
+    box-shadow: 0 18px 34px -18px rgba(15, 23, 42, .65);
+  }
+
+  :root[data-theme="light"] .snackbar-msg { color: #F8FAFC; }
+
+  :root[data-theme="light"] .snackbar-undo {
+    border-color: rgba(147, 197, 253, .45);
+    background: rgba(147, 197, 253, .14);
+    color: #93C5FD;
+  }
+
+  :root[data-theme="light"] .snackbar-undo:hover { background: rgba(147, 197, 253, .24); }
+
+  /* ------------------------------------------------------------------
+     Adaptive
+     ------------------------------------------------------------------ */
+  @media (max-width: 840px) {
+    body { padding: 28px 12px 48px; }
+
+    .studio { width: 100%; }
+
+    .studio-head {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .studio-hint { text-align: left; }
+
+    .stage {
+      flex-direction: column;
+      align-items: center;
+      gap: 26px;
+    }
+
+    .phone { width: min(390px, 100%); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: .001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: .001ms !important;
+    }
+  }
+</style>
+</head>
+<body>
+<main class="studio">
+  <header class="studio-head">
+    <div>
+      <p class="studio-eyebrow">Presente · Dirección 02</p>
+      <h1 class="studio-title">Aula Nocturna</h1>
+      <p class="studio-note">Modo oscuro de campus técnico y cuadrícula táctil de dos columnas. Toda la clase visible de un vistazo, sin scroll.</p>
+    </div>
+    <p class="studio-hint"><strong>Toca una tarjeta</strong> para cambiar el estado<br><strong>+</strong> agrega alumnado · <strong>Deshacer</strong> revierte</p>
+  </header>
+
+  <div class="stage">
+    <!-- ============================= LEFT: COVER ============================= -->
+    <section class="phone phone--cover" id="coverPhone" aria-labelledby="coverTitle">
+      <div class="statusbar" aria-hidden="true">
+        <span>9:41</span>
+        <svg viewBox="0 0 40 12" width="40" height="12" focusable="false">
+          <g fill="#CBD5E1">
+            <rect x="0" y="7" width="2.4" height="4" rx="0.8"></rect>
+            <rect x="3.6" y="5" width="2.4" height="6" rx="0.8"></rect>
+            <rect x="7.2" y="3" width="2.4" height="8" rx="0.8"></rect>
+            <rect x="10.8" y="1" width="2.4" height="10" rx="0.8"></rect>
+          </g>
+          <rect x="20" y="2.2" width="15" height="7.6" rx="2.2" fill="none" stroke="#CBD5E1" stroke-width="1.1"></rect>
+          <rect x="36" y="4.6" width="2" height="2.8" rx="1" fill="#CBD5E1"></rect>
+          <rect x="21.6" y="3.8" width="9" height="4.4" rx="1.2" fill="#34D399"></rect>
+        </svg>
+      </div>
+
+      <div class="cover-glow" aria-hidden="true"></div>
+
+      <div class="cover">
+        <span class="emblem">
+          <svg viewBox="0 0 48 48" role="img" aria-label="Escudo del Instituto Tecnológico de Tuxtepec" focusable="false">
+            <circle cx="24" cy="24" r="24" fill="#FFFFFF"></circle>
+            <path d="M24 7.4 38.6 12.6v10.9c0 7.9-6 13.9-14.6 17.4C15.4 37.4 9.4 31.4 9.4 23.5V12.6L24 7.4Z"
+                  fill="none" stroke="#1D4ED8" stroke-width="2.2" stroke-linejoin="round"></path>
+            <g fill="#15803D">
+              <circle cx="24" cy="22.6" r="8.2"></circle>
+              <rect x="22.4" y="11" width="3.2" height="4.2" rx="1"></rect>
+              <rect x="22.4" y="11" width="3.2" height="4.2" rx="1" transform="rotate(45 24 22.6)"></rect>
+              <rect x="22.4" y="11" width="3.2" height="4.2" rx="1" transform="rotate(90 24 22.6)"></rect>
+              <rect x="22.4" y="11" width="3.2" height="4.2" rx="1" transform="rotate(135 24 22.6)"></rect>
+              <rect x="22.4" y="11" width="3.2" height="4.2" rx="1" transform="rotate(180 24 22.6)"></rect>
+              <rect x="22.4" y="11" width="3.2" height="4.2" rx="1" transform="rotate(225 24 22.6)"></rect>
+              <rect x="22.4" y="11" width="3.2" height="4.2" rx="1" transform="rotate(270 24 22.6)"></rect>
+              <rect x="22.4" y="11" width="3.2" height="4.2" rx="1" transform="rotate(315 24 22.6)"></rect>
+            </g>
+            <circle cx="24" cy="22.6" r="3.2" fill="#FFFFFF"></circle>
+          </svg>
+        </span>
+
+        <p class="cover-eyebrow">S.E.P. · TECNOLÓGICO NACIONAL DE MÉXICO</p>
+        <h2 class="cover-title" id="coverTitle">PRESENTE</h2>
+        <p class="cover-tag">Ing. en Sistemas Computacionales (ISC)</p>
+
+        <div class="preview">
+          <div class="preview-head">
+            <span class="preview-label">Estado del grupo</span>
+            <span class="preview-live"><i aria-hidden="true"></i>en vivo</span>
+          </div>
+          <ul class="preview-states">
+            <li class="ps" data-status="present">
+              <svg viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2.2 6.4 4.7 8.9 9.8 3.4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+              Presente
+            </li>
+            <li class="ps" data-status="late">
+              <svg viewBox="0 0 12 12" aria-hidden="true" focusable="false"><circle cx="6" cy="6" r="4.4" fill="none" stroke="currentColor" stroke-width="1.4"></circle><path d="M6 3.5V6l1.9 1.3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+              Retardo
+            </li>
+            <li class="ps" data-status="absent">
+              <svg viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M3.3 3.3 8.7 8.7M8.7 3.3 3.3 8.7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"></path></svg>
+              Ausente
+            </li>
+          </ul>
+          <p class="preview-date" id="coverDate">Hoy</p>
+          <p class="preview-meta" id="coverMeta">ISC · 3er semestre · 12 alumnos en lista</p>
+        </div>
+
+        <button class="cta" id="startBtn" type="button">
+          Iniciar pase de lista
+          <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 8h9.2M8.6 4.2 12.4 8l-3.8 3.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+        </button>
+
+        <p class="cover-foot">Instituto Tecnológico de Tuxtepec</p>
+        <p class="sr-only" id="coverStatus" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <!-- ============================= RIGHT: ROLL CALL ============================= -->
+    <section class="phone phone--app" id="appPhone" aria-labelledby="appTitle">
+      <div class="statusbar" aria-hidden="true">
+        <span>9:41</span>
+        <svg viewBox="0 0 40 12" width="40" height="12" focusable="false">
+          <g fill="#CBD5E1">
+            <rect x="0" y="7" width="2.4" height="4" rx="0.8"></rect>
+            <rect x="3.6" y="5" width="2.4" height="6" rx="0.8"></rect>
+            <rect x="7.2" y="3" width="2.4" height="8" rx="0.8"></rect>
+            <rect x="10.8" y="1" width="2.4" height="10" rx="0.8"></rect>
+          </g>
+          <rect x="20" y="2.2" width="15" height="7.6" rx="2.2" fill="none" stroke="#CBD5E1" stroke-width="1.1"></rect>
+          <rect x="36" y="4.6" width="2" height="2.8" rx="1" fill="#CBD5E1"></rect>
+          <rect x="21.6" y="3.8" width="9" height="4.4" rx="1.2" fill="#34D399"></rect>
+        </svg>
+      </div>
+
+      <header class="app-bar">
+        <div class="app-bar-titles">
+          <h2 class="app-title" id="appTitle">Presente</h2>
+          <p class="app-group">ISC · 3er semestre</p>
+          <p class="app-date" id="appDate">Hoy</p>
+        </div>
+        <div class="app-bar-actions">
+          <button class="theme-toggle" id="themeToggle" type="button" aria-label="Cambiar a modo claro" aria-pressed="false" title="Cambiar a modo claro">
+            <span class="toggle-icon" id="themeIcon" aria-hidden="true"></span>
+          </button>
+          <button class="toggle" id="viewToggle" type="button" aria-label="Cambiar a vista de lista">
+            <span class="toggle-icon" id="toggleIcon" aria-hidden="true"></span>
+            <span class="toggle-label" id="toggleLabel">Lista</span>
+          </button>
+          <button class="add" id="addBtn" type="button" aria-label="Agregar alumno">
+            <svg viewBox="0 0 18 18" aria-hidden="true" focusable="false"><path d="M9 3.4v11.2M3.4 9h11.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+          </button>
+        </div>
+      </header>
+
+      <section class="telemetry" aria-labelledby="telLabel">
+        <h3 class="sr-only" id="telLabel">Resumen del pase de lista</h3>
+        <div class="tel-top">
+          <p class="tel-ratio">
+            <span id="countPresent">8</span><span class="tel-sep" aria-hidden="true">/</span><span id="countTotal">12</span>
+            <span class="tel-ratio-label">presentes</span>
+          </p>
+          <p class="tel-pct">
+            <span id="pctValue">67%</span>
+            <span class="tel-pct-label">asistencia</span>
+          </p>
+        </div>
+        <div class="bar" id="bar" aria-hidden="true"></div>
+        <p class="sr-only" id="barSummary"></p>
+        <ul class="tel-counts">
+          <li data-status="present">
+            <svg viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2.2 6.4 4.7 8.9 9.8 3.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+            <span id="cPresent">8</span><span class="sr-only">presentes</span>
+          </li>
+          <li data-status="late">
+            <svg viewBox="0 0 12 12" aria-hidden="true" focusable="false"><circle cx="6" cy="6" r="4.4" fill="none" stroke="currentColor" stroke-width="1.4"></circle><path d="M6 3.5V6l1.9 1.3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+            <span id="cLate">2</span><span class="sr-only">retardos</span>
+          </li>
+          <li data-status="absent">
+            <svg viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M3.3 3.3 8.7 8.7M8.7 3.3 3.3 8.7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path></svg>
+            <span id="cAbsent">2</span><span class="sr-only">ausentes</span>
+          </li>
+        </ul>
+      </section>
+
+      <div class="roster" id="roster" role="group" aria-labelledby="appTitle"></div>
+
+      <div class="dock">
+        <button class="btn-all" id="allPresent" type="button">Todos presentes</button>
+        <button class="btn-reset" id="resetBtn" type="button" title="Vuelve a empezar el pase de lista marcando a todos como ausentes">Reiniciar</button>
+      </div>
+
+      <div class="snackbar" id="snackbar" role="status" aria-live="polite">
+        <span class="snackbar-msg" id="snackbarMsg"></span>
+        <button class="snackbar-undo" id="undoBtn" type="button" hidden>Deshacer</button>
+      </div>
+
+      <div class="scrim" id="scrim"></div>
+
+      <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+        <div class="sheet-grab" aria-hidden="true"></div>
+        <h3 class="sheet-title" id="sheetTitle">Agregar alumno</h3>
+        <p class="sheet-sub">Se sumará al grupo ISC · 3er semestre con estado Presente.</p>
+        <label class="field-label" for="studentName">Nombre y apellido</label>
+        <input class="field-input" id="studentName" type="text" placeholder="Ej. Mariana Cortés" autocomplete="off" maxlength="40" aria-describedby="nameError">
+        <p class="field-error" id="nameError" role="alert" hidden>Escribe un nombre</p>
+        <div class="sheet-actions">
+          <button class="btn-ghost" id="cancelAdd" type="button">Cancelar</button>
+          <button class="btn-confirm" id="confirmAdd" type="button">Agregar</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <noscript><p class="noscript">Este artboard necesita JavaScript para simular el pase de lista.</p></noscript>
+</main>
+
+<!-- Canonical glyphs cloned by the roster renderer, so no markup is injected at runtime. -->
+<template id="icon-present"><svg viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2.2 6.4 4.7 8.9 9.8 3.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg></template>
+<template id="icon-late"><svg viewBox="0 0 12 12" aria-hidden="true" focusable="false"><circle cx="6" cy="6" r="4.4" fill="none" stroke="currentColor" stroke-width="1.4"></circle><path d="M6 3.5V6l1.9 1.3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></template>
+<template id="icon-absent"><svg viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M3.3 3.3 8.7 8.7M8.7 3.3 3.3 8.7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path></svg></template>
+<template id="icon-grid"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1.4" y="1.4" width="4.4" height="4.4" rx="1.2"></rect><rect x="8.2" y="1.4" width="4.4" height="4.4" rx="1.2"></rect><rect x="1.4" y="8.2" width="4.4" height="4.4" rx="1.2"></rect><rect x="8.2" y="8.2" width="4.4" height="4.4" rx="1.2"></rect></g></svg></template>
+<template id="icon-list"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M1.7 3.4h10.6M1.7 7h10.6M1.7 10.6h10.6"></path></g></svg></template>
+<template id="icon-sun"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"></circle><path d="M12 2.8v2.2M12 19v2.2M4.8 4.8l1.6 1.6M17.6 17.6l1.6 1.6M2.8 12H5M19 12h2.2M4.8 19.2l1.6-1.6M17.6 6.4l1.6-1.6"></path></g></svg></template>
+<template id="icon-moon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.4 14.2A8.5 8.5 0 0 1 9.8 3.6a8.6 8.6 0 1 0 10.6 10.6Z" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"></path></svg></template>
+<template id="icon-trash"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 6.5h15"></path><path d="M9.5 6.5V4.8c0-.7.6-1.3 1.3-1.3h2.4c.7 0 1.3.6 1.3 1.3v1.7"></path><path d="M6.5 6.5l.9 12.1c.1 1 .9 1.9 1.9 1.9h5.4c1 0 1.8-.9 1.9-1.9l.9-12.1"></path><path d="M10.2 10.6v5.8M13.8 10.6v5.8"></path></g></svg></template>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ------------------------------------------------------------------
+     Data
+     ------------------------------------------------------------------ */
+  var STATUS = {
+    present: { label: 'Presente', next: 'late' },
+    late: { label: 'Retardo', next: 'absent' },
+    absent: { label: 'Ausente', next: 'present' }
+  };
+
+
+  var students = [
+    { id: 'a1', name: 'Ana Ruiz', status: 'present' },
+    { id: 'a2', name: 'Bruno Salas', status: 'present' },
+    { id: 'a3', name: 'Carla Méndez', status: 'late' },
+    { id: 'a4', name: 'Diego Ortiz', status: 'present' },
+    { id: 'a5', name: 'Elena Vargas', status: 'absent' },
+    { id: 'a6', name: 'Fabián Cruz', status: 'present' },
+    { id: 'a7', name: 'Gabriela Ríos', status: 'present' },
+    { id: 'a8', name: 'Hugo Navarro', status: 'late' },
+    { id: 'a9', name: 'Itzel Ramos', status: 'present' },
+    { id: 'a10', name: 'Javier Peña', status: 'absent' },
+    { id: 'a11', name: 'Karla Domínguez', status: 'present' },
+    { id: 'a12', name: 'Luis Beltrán', status: 'present' }
+  ];
+
+  var history = [];
+  var view = 'grid';
+  var theme = 'dark';
+  var snackTimer = null;
+  var sheetTrigger = null;
+  var nextStudentSeq = 13;
+
+  /* ------------------------------------------------------------------
+     Elements
+     ------------------------------------------------------------------ */
+  var roster = document.getElementById('roster');
+  var bar = document.getElementById('bar');
+  var barSummary = document.getElementById('barSummary');
+  var el = {
+    countPresent: document.getElementById('countPresent'),
+    countTotal: document.getElementById('countTotal'),
+    pct: document.getElementById('pctValue'),
+    cPresent: document.getElementById('cPresent'),
+    cLate: document.getElementById('cLate'),
+    cAbsent: document.getElementById('cAbsent')
+  };
+
+  var themeToggle = document.getElementById('themeToggle');
+  var themeIcon = document.getElementById('themeIcon');
+  var viewToggle = document.getElementById('viewToggle');
+  var toggleIcon = document.getElementById('toggleIcon');
+  var toggleLabel = document.getElementById('toggleLabel');
+  var addBtn = document.getElementById('addBtn');
+  var startBtn = document.getElementById('startBtn');
+  var coverDate = document.getElementById('coverDate');
+  var coverMeta = document.getElementById('coverMeta');
+  var appDate = document.getElementById('appDate');
+  var coverStatus = document.getElementById('coverStatus');
+  var appPhone = document.getElementById('appPhone');
+
+  var allPresentBtn = document.getElementById('allPresent');
+  var resetBtn = document.getElementById('resetBtn');
+
+  var snackbar = document.getElementById('snackbar');
+  var snackbarMsg = document.getElementById('snackbarMsg');
+  var undoBtn = document.getElementById('undoBtn');
+
+  var scrim = document.getElementById('scrim');
+  var sheet = document.getElementById('sheet');
+  var nameInput = document.getElementById('studentName');
+  var nameError = document.getElementById('nameError');
+  var cancelAdd = document.getElementById('cancelAdd');
+  var confirmAdd = document.getElementById('confirmAdd');
+
+  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  /* ------------------------------------------------------------------
+     Helpers
+     ------------------------------------------------------------------ */
+  // Glyphs live in <template> elements; renderers clone them instead of injecting markup.
+  function appendIcon(container, templateId) {
+    var template = document.querySelector('#' + templateId);
+    var glyph = template && template.content.firstElementChild;
+    if (glyph) {
+      container.append(glyph.cloneNode(true));
+    }
+  }
+
+  function initials(name) {
+    var parts = name.trim().split(/\s+/).filter(Boolean);
+    if (!parts.length) { return '?'; }
+    var first = parts[0].charAt(0);
+    var last = parts.length > 1 ? parts[parts.length - 1].charAt(0) : '';
+    return (first + last).toUpperCase();
+  }
+
+  function normalize(text) {
+    return text.replace(/\s+/g, ' ').trim();
+  }
+
+  function snapshot() {
+    return students.map(function (student) {
+      return { id: student.id, name: student.name, status: student.status };
+    });
+  }
+
+  function counts() {
+    var result = { present: 0, late: 0, absent: 0, total: students.length };
+    students.forEach(function (student) { result[student.status] += 1; });
+    return result;
+  }
+
+  /* ------------------------------------------------------------------
+     Render
+     ------------------------------------------------------------------ */
+  function buildBadge(status) {
+    var badge = document.createElement('span');
+    badge.className = 'badge';
+    appendIcon(badge, 'icon-' + status);
+    var label = document.createElement('span');
+    label.textContent = STATUS[status].label;
+    badge.append(label);
+    return badge;
+  }
+
+  function buildAvatar(name) {
+    var avatar = document.createElement('span');
+    avatar.className = 'avatar';
+    avatar.setAttribute('aria-hidden', 'true');
+    avatar.textContent = initials(name);
+    return avatar;
+  }
+
+  function tileLabel(student, index) {
+    return (index + 1) + '. ' + student.name + '. ' + STATUS[student.status].label +
+      '. Toca para marcar ' + STATUS[STATUS[student.status].next].label + ' o pulsa Intro.';
+  }
+
+  function buildRemoveButton(student) {
+    var removeBtn = document.createElement('button');
+    removeBtn.type = 'button';
+    removeBtn.className = 'remove-btn';
+    removeBtn.setAttribute('aria-label', 'Eliminar a ' + student.name);
+    removeBtn.setAttribute('title', 'Eliminar a ' + student.name);
+    appendIcon(removeBtn, 'icon-trash');
+    removeBtn.addEventListener('click', function () { removeStudent(student.id); });
+    return removeBtn;
+  }
+
+  function buildTile(student, index) {
+    var item = document.createElement('div');
+    item.className = 'roster-item';
+
+    var tile = document.createElement('button');
+    tile.type = 'button';
+    tile.className = 'tile';
+    tile.dataset.status = student.status;
+    tile.dataset.student = student.id;
+    tile.setAttribute('aria-label', tileLabel(student, index));
+
+    var top = document.createElement('span');
+    top.className = 'tile-top';
+    top.append(buildAvatar(student.name), buildBadge(student.status));
+
+    var name = document.createElement('span');
+    name.className = 'tile-name';
+    name.textContent = student.name;
+
+    tile.append(top, name);
+    tile.addEventListener('click', function () { cycleStatus(student.id); });
+    item.append(tile, buildRemoveButton(student));
+    return item;
+  }
+
+  function buildRow(student, index) {
+    var item = document.createElement('div');
+    item.className = 'roster-item';
+
+    var row = document.createElement('button');
+    row.type = 'button';
+    row.className = 'row';
+    row.dataset.status = student.status;
+    row.dataset.student = student.id;
+    row.setAttribute('aria-label', tileLabel(student, index));
+
+    var name = document.createElement('span');
+    name.className = 'row-name';
+    name.textContent = student.name;
+
+    row.append(buildAvatar(student.name), name, buildBadge(student.status));
+    row.addEventListener('click', function () { cycleStatus(student.id); });
+    item.append(row, buildRemoveButton(student));
+    return item;
+  }
+
+  function buildEmptyState() {
+    var box = document.createElement('div');
+    box.className = 'roster-empty';
+
+    var title = document.createElement('p');
+    title.className = 'roster-empty-title';
+    title.textContent = 'La lista está vacía';
+
+    var sub = document.createElement('p');
+    sub.className = 'roster-empty-sub';
+    sub.textContent = 'Agrega un alumno con + o usa Deshacer para recuperarlo.';
+
+    box.append(title, sub);
+    return box;
+  }
+
+  function updateTelemetry() {
+    var totals = counts();
+    var percent = totals.total ? Math.round((totals.present / totals.total) * 100) : 0;
+
+    el.countPresent.textContent = totals.present;
+    el.countTotal.textContent = totals.total;
+    el.pct.textContent = percent + '%';
+    el.cPresent.textContent = totals.present;
+    el.cLate.textContent = totals.late;
+    el.cAbsent.textContent = totals.absent;
+
+    bar.textContent = '';
+    students.forEach(function (student) {
+      var seg = document.createElement('i');
+      seg.className = 'bar-seg';
+      seg.dataset.status = student.status;
+      bar.append(seg);
+    });
+
+    barSummary.textContent = totals.present + ' presentes, ' + totals.late +
+      ' retardos, ' + totals.absent + ' ausentes de ' + totals.total + ' alumnos.';
+  }
+
+  var WEEKDAYS = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+  var MONTHS = [
+    'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio',
+    'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'
+  ];
+
+  function formatTodayLabel(date) {
+    var now = date || new Date();
+    return WEEKDAYS[now.getDay()] + ' ' + now.getDate() + ' de ' + MONTHS[now.getMonth()];
+  }
+
+  function syncDate() {
+    var label = formatTodayLabel();
+    if (coverDate) { coverDate.textContent = label; }
+    if (appDate) { appDate.textContent = label; }
+  }
+
+  function render(focusStudentId) {
+    syncDate();
+    if (coverMeta) {
+      coverMeta.textContent = 'ISC · 3er semestre · ' + students.length +
+        (students.length === 1 ? ' alumno en lista' : ' alumnos en lista');
+    }
+    roster.textContent = '';
+    if (!students.length) {
+      roster.append(buildEmptyState());
+    } else {
+      students.forEach(function (student, index) {
+        roster.append(view === 'list' ? buildRow(student, index) : buildTile(student, index));
+      });
+    }
+    updateTelemetry();
+
+    if (focusStudentId) {
+      var target = roster.querySelector('[data-student="' + focusStudentId + '"]');
+      if (target) { target.focus(); }
+    }
+  }
+
+  /* ------------------------------------------------------------------
+     Snackbar + history
+     ------------------------------------------------------------------ */
+  function hideSnackbar() {
+    snackbar.classList.remove('is-open');
+    window.setTimeout(function () {
+      if (!snackbar.classList.contains('is-open')) {
+        snackbarMsg.textContent = '';
+        undoBtn.hidden = true;
+      }
+    }, 260);
+  }
+
+  function showSnackbar(message, canUndo) {
+    if (snackTimer) { window.clearTimeout(snackTimer); }
+    snackbarMsg.textContent = message;
+    undoBtn.hidden = !canUndo;
+    snackbar.classList.add('is-open');
+    snackTimer = window.setTimeout(hideSnackbar, 6500);
+  }
+
+  function commit(message, mutate, focusStudentId) {
+    history.push(snapshot());
+    if (history.length > 40) { history.shift(); }
+    mutate();
+    render(focusStudentId);
+    showSnackbar(message, true);
+  }
+
+  function cycleStatus(studentId) {
+    var student = students.filter(function (item) { return item.id === studentId; })[0];
+    if (!student) { return; }
+    var next = STATUS[student.status].next;
+    commit(student.name + ' · ' + STATUS[next].label, function () {
+      student.status = next;
+    }, studentId);
+  }
+
+  function removeStudent(studentId) {
+    var index = -1;
+    for (var i = 0; i < students.length; i += 1) {
+      if (students[i].id === studentId) {
+        index = i;
+        break;
+      }
+    }
+    if (index === -1) { return; }
+
+    var removed = students[index];
+    var nextStudent = students[index + 1] || students[index - 1];
+    commit(removed.name + ' eliminado', function () {
+      students.splice(index, 1);
+    }, nextStudent ? nextStudent.id : null);
+
+    if (!nextStudent) {
+      addBtn.focus();
+    }
+  }
+
+  /* ------------------------------------------------------------------
+     Actions
+     ------------------------------------------------------------------ */
+  allPresentBtn.addEventListener('click', function () {
+    commit('Todos marcados como presentes', function () {
+      students.forEach(function (student) { student.status = 'present'; });
+    });
+  });
+
+  resetBtn.addEventListener('click', function () {
+    commit('Pase de lista reiniciado', function () {
+      students.forEach(function (student) { student.status = 'absent'; });
+    });
+  });
+
+  undoBtn.addEventListener('click', function () {
+    var previous = history.pop();
+    if (!previous) {
+      showSnackbar('No hay cambios por deshacer', false);
+      return;
+    }
+    var canUndoAgain = history.length > 0;
+    students = previous;
+    render();
+    showSnackbar('Cambio deshecho', canUndoAgain);
+
+    // The undo button hides itself once the stack empties, so keep focus inside the app.
+    if (!canUndoAgain) {
+      var firstEntry = roster.querySelector('.tile, .row');
+      if (firstEntry) { firstEntry.focus(); }
+    }
+  });
+
+  /* ------------------------------------------------------------------
+     Theme switcher
+     ------------------------------------------------------------------ */
+  function applyTheme(notify) {
+    var isLight = theme === 'light';
+    if (isLight) {
+      document.documentElement.setAttribute('data-theme', 'light');
+    } else {
+      document.documentElement.removeAttribute('data-theme');
+    }
+    themeIcon.textContent = '';
+    appendIcon(themeIcon, isLight ? 'icon-moon' : 'icon-sun');
+    themeToggle.setAttribute('aria-pressed', isLight ? 'true' : 'false');
+    var label = isLight ? 'Cambiar a modo oscuro' : 'Cambiar a modo claro';
+    themeToggle.setAttribute('aria-label', label);
+    themeToggle.setAttribute('title', label);
+    if (notify) {
+      showSnackbar(isLight ? 'Modo claro activado' : 'Modo oscuro activado', false);
+    }
+  }
+
+  themeToggle.addEventListener('click', function () {
+    theme = theme === 'dark' ? 'light' : 'dark';
+    applyTheme(true);
+  });
+
+  /* ------------------------------------------------------------------
+     View switcher
+     ------------------------------------------------------------------ */
+  function applyView() {
+    var isList = view === 'list';
+    roster.classList.toggle('roster--list', isList);
+    toggleIcon.textContent = '';
+    appendIcon(toggleIcon, isList ? 'icon-grid' : 'icon-list');
+    toggleLabel.textContent = isList ? 'Cuadrícula' : 'Lista';
+    viewToggle.setAttribute('aria-label', isList ? 'Cambiar a vista de cuadrícula' : 'Cambiar a vista de lista');
+  }
+
+  viewToggle.addEventListener('click', function () {
+    view = view === 'grid' ? 'list' : 'grid';
+    applyView();
+    render();
+  });
+
+  /* ------------------------------------------------------------------
+     Add-student sheet
+     ------------------------------------------------------------------ */
+  function clearError() {
+    nameError.hidden = true;
+    nameInput.removeAttribute('aria-invalid');
+  }
+
+  function openSheet() {
+    sheetTrigger = document.activeElement;
+    clearError();
+    nameInput.value = '';
+    scrim.classList.add('is-open');
+    sheet.classList.add('is-open');
+    window.setTimeout(function () { nameInput.focus(); }, reduceMotion.matches ? 0 : 120);
+  }
+
+  function closeSheet() {
+    scrim.classList.remove('is-open');
+    sheet.classList.remove('is-open');
+    clearError();
+    if (sheetTrigger && typeof sheetTrigger.focus === 'function') {
+      sheetTrigger.focus();
+    }
+  }
+
+  function submitStudent() {
+    var value = normalize(nameInput.value);
+    if (!value) {
+      nameError.hidden = false;
+      nameInput.setAttribute('aria-invalid', 'true');
+      nameInput.focus();
+      return;
+    }
+
+    var newId = 'a' + nextStudentSeq;
+    nextStudentSeq += 1;
+
+    history.push(snapshot());
+    students.push({ id: newId, name: value, status: 'present' });
+    render();
+    closeSheet();
+    showSnackbar(value + ' agregado · ' + students.length + ' en lista', true);
+  }
+
+  addBtn.addEventListener('click', openSheet);
+  cancelAdd.addEventListener('click', closeSheet);
+  scrim.addEventListener('click', closeSheet);
+  confirmAdd.addEventListener('click', submitStudent);
+
+  nameInput.addEventListener('input', clearError);
+
+  nameInput.addEventListener('keydown', function (event) {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      submitStudent();
+    }
+  });
+
+  sheet.addEventListener('keydown', function (event) {
+    if (event.key !== 'Tab') { return; }
+    var focusables = sheet.querySelectorAll('button, input');
+    if (!focusables.length) { return; }
+    var first = focusables[0];
+    var last = focusables[focusables.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  });
+
+  document.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape' && sheet.classList.contains('is-open')) {
+      event.preventDefault();
+      closeSheet();
+    }
+  });
+
+  /* ------------------------------------------------------------------
+     Cover CTA — spotlight the roll-call phone
+     ------------------------------------------------------------------ */
+  startBtn.addEventListener('click', function () {
+    appPhone.classList.add('is-spotlight');
+    coverStatus.textContent = 'Pase de lista resaltado a la derecha.';
+    appPhone.scrollIntoView({
+      block: 'center',
+      behavior: reduceMotion.matches ? 'auto' : 'smooth'
+    });
+    window.setTimeout(function () {
+      appPhone.classList.remove('is-spotlight');
+      coverStatus.textContent = '';
+    }, 2400);
+  });
+
+  /* ------------------------------------------------------------------
+     Boot
+     ------------------------------------------------------------------ */
+  applyTheme(false);
+  applyView();
+  render();
+}());
+</script>
+</body>
+</html>

@@ -1,0 +1,161 @@
+{
+  "version": 1,
+  "comments": [
+    {
+      "id": "6gg3eunb",
+      "file": "02-aula-nocturna.html",
+      "selector": "#roster",
+      "excerpt": "AR Presente Ana Ruiz BS Presente Bruno Salas CM Retardo Carla Méndez DO Presente Diego Ortiz EV Ausente Elena Vargas FC Presente Fabián Cruz GR Presente Gabriela Ríos HN Retardo Hugo Navarro IR Presente Itzel Ramos JP Ausente Javier Peña KD Presente Karla Domínguez LB Presente Luis Beltrán",
+      "comment": "me gusta como esta distribuido los alumnos o como esta distribuidos los cards de los alumnos",
+      "createdAt": "2026-12-02T04:41:29.249Z",
+      "status": "resolved",
+      "sentAt": "2026-12-02T04:41:29.291Z",
+      "resolvedAt": "2026-12-02T04:41:54.243Z",
+      "resolution": "Confirmada la distribución en cuadrícula de 2 columnas de las tarjetas de alumnos; sin cambios al artboard."
+    },
+    {
+      "id": "lzpxj07h",
+      "file": "02-aula-nocturna.html",
+      "selector": "#coverPhone > div:nth-of-type(3)",
+      "excerpt": "S.E.P. · TECNOLÓGICO NACIONAL DE MÉXICO PRESENTE Sistemas y Computación · ITTUX ESTADO DEL GRUPO en vivo Presente Retardo Ausente Grupo 4SA · 12 alumnos en lista Iniciar pase de lista Instituto Tecnológico de Tuxtepec",
+      "comment": "me gusta como esta centrado las cosas",
+      "createdAt": "2026-12-02T04:44:35.544Z",
+      "status": "resolved",
+      "sentAt": "2026-12-02T04:44:35.582Z",
+      "resolvedAt": "2026-12-02T04:44:47.309Z",
+      "resolution": "Confirmada la composición centrada de la portada en Aula Nocturna; sin cambios al artboard."
+    },
+    {
+      "id": "zdp3noce",
+      "file": "01-campus-pulse.html",
+      "selector": "body > div",
+      "excerpt": "PRESENTE · DIRECCIÓN 01 Campus Pulse Azul cobalto institucional, tarjetas blancas y el estado de cada alumno en color literal. Sin papel, sin serif, sin solemnidad: la lista se lee de un vistazo y se toca con un pulgar. S.E.P. · TECNM Presente Pase de lista rápido · Sistemas y Computación 1 toque Si",
+      "comment": "me gusta como esta diseñado la mayoria de esot, implementa esto con las correciones o los comentarios que puse de otros compoenentes",
+      "createdAt": "2026-12-02T04:45:48.406Z",
+      "status": "resolved",
+      "sentAt": "2026-12-02T04:45:48.445Z",
+      "resolvedAt": "2026-12-02T04:55:16.624Z",
+      "resolution": "Integrada la portada centrada (lzpxj07h) y la cuadrícula de 2 columnas con toggle a lista (6gg3eunb) sobre la estética vibrante de Campus Pulse."
+    },
+    {
+      "id": "h1vlcpl3",
+      "file": "01-campus-pulse.html",
+      "selector": "body > div",
+      "excerpt": "PRESENTE · DIRECCIÓN 01 Campus Pulse Azul cobalto vibrante, tarjetas blancas y el estado de cada alumno en color literal. Portada centrada, como el aula nocturna, y cuadrícula de dos columnas con filtros para leer al grupo de un vistazo. Sin papel, sin serif, sin solemnidad: se toca con un pulgar. S",
+      "comment": "asi lo quiero en modo claro",
+      "createdAt": "2026-12-02T04:56:39.289Z",
+      "status": "resolved",
+      "sentAt": "2026-12-02T04:56:39.328Z",
+      "resolvedAt": "2026-12-02T04:57:06.039Z",
+      "resolution": "Confirmado el diseño final en modo claro (Campus Pulse con portada centrada y cuadrícula de 2 columnas); sin cambios al artboard."
+    },
+    {
+      "id": "svt0yg5o",
+      "file": "02-aula-nocturna.html",
+      "selector": "body",
+      "excerpt": "PRESENTE · DIRECCIÓN 02 Aula Nocturna Modo oscuro de campus técnico y cuadrícula táctil de dos columnas. Toda la clase visible de un vistazo, sin scroll. Toca una tarjeta para cambiar el estado + agrega alumnado · Deshacer revierte 9:41 S.E.P. · TECNOLÓGICO NACIONAL DE MÉXICO PRESENTE Sistemas y Com",
+      "comment": "asi lo quiero en modo oscuro",
+      "createdAt": "2026-12-02T04:56:49.546Z",
+      "status": "resolved",
+      "sentAt": "2026-12-02T04:56:49.553Z",
+      "resolvedAt": "2026-12-02T04:57:18.918Z",
+      "resolution": "Confirmado el diseño final en modo oscuro (Aula Nocturna); sin cambios al artboard."
+    },
+    {
+      "id": "h0yj4wok",
+      "file": "01-campus-pulse.html",
+      "selector": "body > div > div > section:nth-of-type(1) > div > div:nth-of-type(2) > div",
+      "excerpt": "ESTADO DEL GRUPO en vivo Presente Retardo Ausente 12 alumnos en lista",
+      "comment": "agrega tamboien el dia (la fecha en tiempo real para que parezca que vas a pasar lista el dia en el que estemos)",
+      "createdAt": "2026-12-02T04:58:05.982Z",
+      "status": "resolved",
+      "sentAt": "2026-12-02T04:58:05.997Z",
+      "resolvedAt": "2026-12-02T04:59:36.705Z",
+      "resolution": "Agregada la fecha real del día en español (new Date()) dentro de la tarjeta Estado del grupo y en el encabezado del pase de lista."
+    },
+    {
+      "id": "s3bqvlo5",
+      "file": "02-aula-nocturna.html",
+      "selector": "#coverPhone > div:nth-of-type(3) > div",
+      "excerpt": "ESTADO DEL GRUPO en vivo Presente Retardo Ausente Grupo 4SA · 12 alumnos en lista",
+      "comment": "agrega tamboien el dia (la fecha en tiempo real para que parezca que vas a pasar lista el dia en el que estemos)",
+      "createdAt": "2026-12-02T04:58:08.977Z",
+      "status": "resolved",
+      "sentAt": "2026-12-02T04:58:08.985Z",
+      "resolvedAt": "2026-12-02T04:59:36.705Z",
+      "resolution": "Agregada la fecha real del día en español (new Date()) dentro de la tarjeta Estado del grupo y en el encabezado del pase de lista."
+    },
+    {
+      "id": "ddbs8wpr",
+      "file": "01-campus-pulse.html",
+      "selector": "#app > header",
+      "excerpt": "Presente 67% MARTES 1 DE DICIEMBRE Lista",
+      "comment": "agrega un icono para cambiar el modo claro y oscuro",
+      "createdAt": "2026-12-02T05:03:33.615Z",
+      "status": "resolved",
+      "sentAt": "2026-12-02T05:03:33.652Z",
+      "resolvedAt": "2026-12-02T05:05:39.335Z",
+      "resolution": "Agregado icono luna/sol (#themeToggle) en #app > header para alternar en vivo entre modo claro (Campus Pulse) y modo oscuro (paleta Aula Nocturna)."
+    },
+    {
+      "id": "h6jveic0",
+      "file": "02-aula-nocturna.html",
+      "selector": "#appPhone > header",
+      "excerpt": "Presente Martes 1 de diciembre Lista",
+      "comment": "agrega un icono para cambiar el modo claro y oscuro",
+      "createdAt": "2026-12-02T05:03:37.400Z",
+      "status": "resolved",
+      "sentAt": "2026-12-02T05:03:37.408Z",
+      "resolvedAt": "2026-12-02T05:07:12.824Z",
+      "resolution": "Agregado icono sol/luna (#themeToggle) en #appPhone > header para alternar en vivo entre modo oscuro (Aula Nocturna) y modo claro (paleta Campus Pulse)."
+    },
+    {
+      "id": "s1ym7hlt",
+      "file": "01-campus-pulse.html",
+      "selector": "#roster",
+      "excerpt": "AR Presente Ana Ruiz BS Presente Bruno Salas CM Retardo Carla Méndez DO Presente Diego Ortiz EV Ausente Elena Vargas FC Presente Fabián Cruz GR Presente Gabriela Ríos HN Retardo Hugo Navarro IR Presente Itzel Ramos JP Ausente Javier Peña KD Presente Karla Domínguez LB Presente Luis Beltrán",
+      "comment": "agragar opcion para eliminar los usuarios",
+      "createdAt": "2026-12-02T05:04:21.259Z",
+      "status": "resolved",
+      "sentAt": "2026-12-02T05:04:21.266Z",
+      "resolvedAt": "2026-12-02T05:08:39.313Z",
+      "resolution": "Agregado botón de papelera (.student__remove) en cada tarjeta del roster (cuadrícula y lista) para eliminar alumnos con recuperación mediante Deshacer en el snackbar."
+    },
+    {
+      "id": "e106422f",
+      "file": "02-aula-nocturna.html",
+      "selector": "#roster",
+      "excerpt": "AR Presente Ana Ruiz BS Presente Bruno Salas CM Retardo Carla Méndez DO Presente Diego Ortiz EV Ausente Elena Vargas FC Presente Fabián Cruz GR Presente Gabriela Ríos HN Retardo Hugo Navarro IR Presente Itzel Ramos JP Ausente Javier Peña KD Presente Karla Domínguez LB Presente Luis Beltrán",
+      "comment": "agregar opcion para eliminar los usuarios",
+      "createdAt": "2026-12-02T05:04:28.274Z",
+      "status": "resolved",
+      "sentAt": "2026-12-02T05:04:28.281Z",
+      "resolvedAt": "2026-12-02T05:09:50.695Z",
+      "resolution": "Agregado botón de papelera (.remove-btn) en cada alumno del roster (cuadrícula y lista) para eliminarlo con estado vacío y recuperación vía Deshacer en el snackbar."
+    },
+    {
+      "id": "mutaye8u",
+      "file": "01-campus-pulse.html",
+      "selector": "body > div",
+      "excerpt": "PRESENTE · DIRECCIÓN 01 Campus Pulse Azul cobalto vibrante, tarjetas blancas y el estado de cada alumno en color literal. Portada centrada, como el aula nocturna, y cuadrícula de dos columnas con filtros para leer al grupo de un vistazo. Sin papel, sin serif, sin solemnidad: se toca con un pulgar. S",
+      "comment": "agrega tambien el grupo, en este caso el grupo de ingenieria en sistemas computacionales (ISC), de 3er semestre",
+      "createdAt": "2026-12-02T05:10:59.516Z",
+      "status": "resolved",
+      "sentAt": "2026-12-02T05:10:59.554Z",
+      "resolvedAt": "2026-12-02T05:11:39.353Z",
+      "resolution": "Agregado el grupo Ingeniería en Sistemas Computacionales (ISC) · 3er semestre en portada, tarjeta Estado del grupo, encabezado del pase de lista y diálogo de agregar alumno."
+    },
+    {
+      "id": "parl1vz9",
+      "file": "02-aula-nocturna.html",
+      "selector": "body",
+      "excerpt": "PRESENTE · DIRECCIÓN 02 Aula Nocturna Modo oscuro de campus técnico y cuadrícula táctil de dos columnas. Toda la clase visible de un vistazo, sin scroll. Toca una tarjeta para cambiar el estado + agrega alumnado · Deshacer revierte 9:41 S.E.P. · TECNOLÓGICO NACIONAL DE MÉXICO PRESENTE Sistemas y Com",
+      "comment": "agrega tambien el grupo, en este caso el\ngrupo de ingenieria en sistemas\ncomputacionales (ISC), de 3er semestre",
+      "createdAt": "2026-12-02T05:11:30.684Z",
+      "status": "resolved",
+      "sentAt": "2026-12-02T05:11:30.691Z",
+      "resolvedAt": "2026-12-02T05:12:29.944Z",
+      "resolution": "Actualizado el grupo a Ingeniería en Sistemas Computacionales (ISC) · 3er semestre en portada, tarjeta Estado del grupo, encabezado del pase de lista y diálogo de agregar alumno."
+    }
+  ]
+}

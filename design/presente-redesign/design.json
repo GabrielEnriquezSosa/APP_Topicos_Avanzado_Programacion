@@ -1,0 +1,28 @@
+{
+  "title": "Presente — Rediseño universitario",
+  "brief": "Rediseño de la app de registro de asistencia Presente (ITTUX) para reemplazar la estética sobria por direcciones visuales y estructurales con mejor UI/UX.",
+  "feature": "odd/tasks/apps-topicos.md",
+  "artboards": [
+    {
+      "file": "01-campus-pulse.html",
+      "title": "Campus Pulse",
+      "tradeoff": "Tema claro vibrante con portada centrada, filtros por estado y cuadrícula de 2 columnas con switch a lista; combina lo mejor de 01 y 02",
+      "width": 860,
+      "height": 980
+    },
+    {
+      "file": "02-aula-nocturna.html",
+      "title": "Aula Nocturna",
+      "tradeoff": "Modo oscuro tech con cuadrícula de 2 columnas (los 12 alumnos caben sin scroll) y toggle a lista; más audaz que un tema claro escolar",
+      "width": 860,
+      "height": 980
+    },
+    {
+      "file": "03-campus-vivo.html",
+      "title": "Campus Vivo",
+      "tradeoff": "Neo-bento cálido con 3 botones directos (✓/⏱/✕) por fila para marcar sin ciclar; más densidad de controles por tarjeta",
+      "width": 860,
+      "height": 980
+    }
+  ]
+}
