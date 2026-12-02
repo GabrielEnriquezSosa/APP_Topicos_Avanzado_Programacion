@@ -86,6 +86,20 @@ deja escribir) ni dentro de **OneDrive** (se sincroniza y rompe las compilacione
 
    Si lo ves, ya está. **No hagas doble clic en él**, ese archivo se usa desde la terminal.
 
+> **¿Dónde ponerlo?** La documentación oficial sugiere `C:\Users\TU_USUARIO\develop`.
+> También sirve, siempre que tu nombre de usuario de Windows **no** tenga acentos ni
+> espacios. Si tu usuario es algo como `José Pérez`, quédate con `C:\src\flutter`:
+> así evitas el problema de raíz.
+
+Si algún día te aparece este mensaje:
+
+```
+The Flutter SDK is installed in a protected folder and may not function correctly.
+```
+
+es porque lo pusiste en `C:\Program Files` o en otra carpeta protegida. Muévelo a
+`C:\src\flutter` y vuelve a abrir la terminal.
+
 ---
 
 ## 4. Poner Flutter "en el PATH" (el paso que asusta)
@@ -108,8 +122,10 @@ un nombre en la terminal. Si Flutter no está en esa lista, Windows te contesta
    C:\src\flutter\bin
    ```
 
-5. Acepta en todas las ventanas con **Aceptar**.
-6. **Cierra la terminal si la tenías abierta** y abre una nueva. Esto es obligatorio:
+5. Con esa entrada seleccionada, toca **Subir** hasta que quede **hasta arriba** de la
+   lista. Así te aseguras de que no gane otra versión vieja de Flutter que tengas por ahí.
+6. Acepta en todas las ventanas con **Aceptar**.
+7. **Cierra la terminal si la tenías abierta** y abre una nueva. Esto es obligatorio:
    la terminal vieja no se enteró del cambio.
 
 ### Comprobarlo
@@ -118,9 +134,11 @@ Abre **PowerShell** (tecla Windows, escribe `PowerShell`, Enter) y escribe:
 
 ```powershell
 flutter --version
+dart --version
 ```
 
-Debe contestarte algo parecido a esto (los números pueden ser más nuevos, está bien):
+Deben contestarte las dos, algo parecido a esto (los números pueden ser más nuevos,
+está bien):
 
 ```
 Flutter 3.47.9 • channel stable
@@ -159,13 +177,18 @@ Esta es la parte más pesada (descarga de varios GB). Ten paciencia y buen inter
    acepta el **setup estándar** y deja que termine. Si te pide iniciar sesión, puedes
    omitirlo; para esta práctica no se necesita cuenta.
 4. Cuando ya esté abierto, ve a **More Actions** (o el menú de los tres puntitos) →
-   **SDK Manager**. Ahí deben estar marcados:
-   - **Android SDK Platform** (la versión más reciente)
-   - **Android SDK Platform-Tools**
+   **SDK Manager**.
+5. En la pestaña **SDK Platforms**, marca la primera entrada que tenga **API Level 36**
+   (si dice "Update available" o "Not installed", selecciónala y toca **Apply**).
+6. Cambia a la pestaña **SDK Tools** y confirma que estén marcados **todos** estos:
    - **Android SDK Build-Tools**
-   - En la pestaña **SDK Tools**: **Android SDK Command-line Tools (latest)**
+   - **Android SDK Command-line Tools (latest)**
+   - **Android Emulator** ← sin este no hay teléfono falso
+   - **Android SDK Platform-Tools**
+   - **CMake**
+   - **NDK (Side by side)**
 
-   Marca lo que falte, toca **Apply** y espera a que descargue.
+   Marca lo que falte, toca **Apply**, acepta y espera a que descargue. Son varios GB.
 
 ### Aceptar las licencias
 
@@ -177,6 +200,40 @@ flutter doctor --android-licenses
 
 Te va a ir preguntando una por una. Responde **`y`** y Enter a todas. Es normal que sean
 varias y que el texto se vea enorme: es puro trámite legal de Google.
+
+Al final debe decir: `All SDK package licenses accepted.`
+
+### Crear el teléfono falso (emulador)
+
+El emulador es un teléfono Android que vive dentro de tu computadora. Sirve para probar
+sin tener un celular a la mano.
+
+1. Abre **Android Studio**.
+2. En la pantalla de bienvenida toca **More Actions** → **Virtual Device Manager**.
+   Si ya tienes un proyecto abierto, ve a **Tools** → **Device Manager**.
+3. Toca el botón **+** (**Create Virtual Device**).
+4. Elige **Phone** y un modelo cualquiera, por ejemplo **Pixel 7**. Toca **Next**.
+5. Elige una imagen del sistema (por ejemplo la más reciente de Android). Si tiene un
+   ícono de descarga a la izquierda, tócalo y espera; luego **Finish**.
+6. Toca **Additional settings** y baja hasta **Emulated Performance**. En
+   **Graphics acceleration** elige la opción que diga **Hardware**. Esto es lo que hace
+   que el emulador no vaya a dos cuadros por segundo.
+7. Toca **Finish**.
+
+Para comprobar que Flutter lo ve:
+
+```powershell
+flutter emulators
+```
+
+Debe aparecer tu emulador en la lista. Para encenderlo desde la terminal:
+
+```powershell
+flutter emulators --launch <el-nombre-que-aparecio>
+```
+
+> Si el emulador no arranca, casi siempre es la virtualización (sección 2, punto d).
+> Y si de plano no quiere, no pasa nada: usa **Chrome** o un **teléfono por USB**.
 
 ---
 
@@ -274,10 +331,14 @@ Correr la app en un teléfono real siempre impresiona más que en el navegador.
    "Ya eres desarrollador".
 3. Regresa a Ajustes → **Sistema** → **Opciones de desarrollador** y activa
    **Depuración por USB**.
-4. Conecta el teléfono a la computadora con el cable.
-5. En el teléfono va a salir un aviso: **"¿Permitir depuración por USB?"**. Toca
+4. **Solo en Windows:** instala el controlador USB del fabricante de tu teléfono. Sin
+   él, la computadora puede no reconocerlo. Busca "OEM USB driver" más el nombre de tu
+   marca (Samsung, Xiaomi, Motorola…) en el sitio del fabricante. Muchas veces Windows
+   ya lo trae y este paso no hace falta; si el teléfono aparece en el paso 6, ya estabas bien.
+5. Conecta el teléfono a la computadora con el cable.
+6. En el teléfono va a salir un aviso: **"¿Permitir depuración por USB?"**. Toca
    **Permitir** (marca la casilla de "recordar" si aparece).
-6. En PowerShell comprueba que Windows lo ve:
+7. En PowerShell comprueba que Windows lo ve:
 
 ```powershell
 flutter devices
@@ -404,6 +465,11 @@ Para pasarlo al teléfono: conecta el teléfono por USB, copia ese archivo a la 
 | El antivirus bloquea o "se come" archivos | Agrega una exclusión para `C:\src\flutter` y para `C:\topicos`. En Windows: Seguridad de Windows → Protección antivirus → Administrar la configuración → Exclusiones. |
 | El teléfono no aparece en `flutter devices` | Revisa en este orden: ¿el cable sirve para datos?, ¿activaste la depuración por USB?, ¿aceptaste el aviso de "Permitir depuración" en el teléfono?, ¿probaste con `adb devices`? |
 | Sale un error con `JAVA_HOME` o de Java | Android Studio trae su propio Java. Abre Android Studio una vez y vuelve a intentar. Si sigue, revisa que `flutter doctor -v` muestre el "Java binary at". |
+| `java.lang.UnsupportedClassVersionError: ... class file version 55.0` | Tienes un Java viejo instalado que estorba. Desinstala los JDK antiguos desde "Aplicaciones instaladas"; Flutter usa el Java que viene dentro de Android Studio. |
+| `Invoke-Expression : You cannot call a method on a null-valued expression` | Falta la variable `SystemRoot` o la política de PowerShell bloquea el script. Abre PowerShell **como administrador** y corre `Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser`. |
+| `The Flutter SDK is installed in a protected folder` | Lo pusiste en `C:\Program Files` o similar. Muévelo a `C:\src\flutter` (sección 3). |
+| Aviso de que hacen falta **enlaces simbólicos** o "symlink support" | Windows necesita el **Modo desarrollador** para eso. Abre `start ms-settings:developers` en PowerShell y actívalo. Después vuelve a correr `flutter doctor`. |
+| `flutter emulators` sale vacío | No creaste ningún teléfono falso. Regresa a la sección 6 y crea uno en el Device Manager. |
 | `Because every version of flutter_test ... requires SDK version ...` | El proyecto pide una versión de Dart más nueva que la que tienes. Actualiza Flutter con `flutter upgrade` y vuelve a correr `flutter pub get`. |
 | Pusiste el proyecto en una ruta con espacios o acentos y nada compila | Mueve la carpeta a `C:\topicos` (sin espacios ni acentos) y vuelve a abrir la terminal ahí. |
 | `flutter` funciona pero `pub get` falla por red | Revisa tu internet o el proxy de la escuela. Prueba otra red (por ejemplo, datos del teléfono) para descartar. |
@@ -437,8 +503,10 @@ flutter doctor
 | Comando | Para qué sirve, en palabras normales |
 | --- | --- |
 | `flutter --version` | Ver qué versión tienes instalada. |
+| `dart --version` | Ver la versión del idioma Dart (viene dentro de Flutter). |
 | `flutter doctor` | Revisar que todo el taller esté en orden. |
 | `flutter devices` | Ver qué teléfonos o navegadores tengo disponibles. |
+| `flutter emulators` | Ver los teléfonos falsos que tengo creados. |
 | `cd C:\ruta\de\la\app` | Entrar a la carpeta de la app. |
 | `flutter pub get` | Descargar las piezas que la app necesita (una vez por proyecto). |
 | `flutter run -d chrome` | Abrir la app en el navegador. |
@@ -452,6 +520,7 @@ flutter doctor
 ## 15. Lista de chequeo para el día de la exposición
 
 - [ ] `flutter doctor` sin ninguna `[✗]` que afecte a Android o Chrome.
+- [ ] `flutter emulators` y `flutter devices` muestran al menos un dispositivo Android o a Chrome.
 - [ ] Las dos apps abren con `flutter run -d chrome`.
 - [ ] El teléfono está conectado y autorizado (si vas a mostrar en físico).
 - [ ] Ya corriste `flutter pub get` en las dos carpetas **antes** de exponer, para no
