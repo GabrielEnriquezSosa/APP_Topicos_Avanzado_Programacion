@@ -6,8 +6,8 @@ para poder señalarse en clase y explicarse.
 
 | App | Para quién | Qué enseña | Lenguaje visual |
 | --- | --- | --- | --- |
-| **Cuenta Clara** | Niños de preescolar (4-6 años) | Bucle de interacción: entrada → feedback inmediato → resumen | Luminoso, saturado, redondeado, con mascota y movimiento |
-| **Presente** | Personal y alumnos de universidad | Datos y lista: formulario, estados, gestos, deshacer | Papel, navy, burdeos y latón; serif y movimiento discreto |
+| **Matik** | Niños de preescolar (4-6 años) | Bucle de interacción: entrada → feedback inmediato → resumen | Luminoso, saturado, redondeado, con mascota y movimiento |
+| **Asistec** | Personal y alumnos de universidad | Datos y lista: formulario, estados, gestos, deshacer | Papel, navy, burdeos y latón; serif y movimiento discreto |
 
 ## El argumento de la práctica
 
@@ -31,7 +31,7 @@ Lo que **no** cambia con el público, porque es ingeniería y no estética:
 
 ## Sistemas de diseño
 
-**Cuenta Clara — `Kids`** (`lib/presentation/theme/kids_theme.dart`)
+**Matik — `Kids`** (`lib/presentation/theme/kids_theme.dart`)
 
 ```
 canvas #FFF7E8 · skyTop #BFE9FF · surface #FFFFFF
@@ -44,7 +44,7 @@ Firma visual: **sticker** — borde de 3 px y sombra sólida sin difuminado. La 
 elegida se rellena del color de su operación con texto en tinta (contraste ~9:1);
 nunca texto de acento sobre blanco, que es donde el amarillo y el cian se caen.
 
-**Presente — `Campus`** (`lib/presentation/theme/campus_theme.dart`)
+**Asistec — `Campus`** (`lib/presentation/theme/campus_theme.dart`)
 
 ```
 paper #FAF7F2 · surface #FFFFFF · ink #12233B · inkSoft #5A6B80 · rule #E4DED3
@@ -118,8 +118,8 @@ odd/tasks/apps-topicos.md                especificación y bitácora del trabajo
   accesibilidad de M3; `ColorScheme` explícito, tipografía y formas propias.
 - **Cero red en las dos apps**: ninguna petición HTTP. La demo no puede fallar por el
   internet del aula.
-- **Fuentes empaquetadas**: Baloo 2 en Cuenta Clara; Playfair Display + Inter en
-  Presente. Nada de `google_fonts` en runtime.
+- **Fuentes empaquetadas**: Baloo 2 en Matik; Playfair Display + Inter en
+  Asistec. Nada de `google_fonts` en runtime.
 - **Portada con el escudo oficial**: las dos apps abren con una portada propia de su
   lenguaje visual. El escudo del **Instituto Tecnológico de Tuxtepec** se extrajo con
   `pdftoppm`/`pdfimages` de la portada de un documento de la escuela y vive en
@@ -143,5 +143,5 @@ odd/tasks/apps-topicos.md                especificación y bitácora del trabajo
 1. Las dos apps abiertas una vez, para que el primer arranque no sea el de la demo.
 2. Batería suficiente (no confíes en el cable: estas apps ya están instaladas).
 3. Subir la letra del sistema al 200% y confirmar que nada se rompe.
-4. Tener la lista de alumnos real del grupo para Presente.
+4. Tener la lista de alumnos real del grupo para Asistec.
 5. Respaldo web en la laptop con `--no-web-resources-cdn`, como último recurso.
