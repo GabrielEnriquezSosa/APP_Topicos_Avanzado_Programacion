@@ -2,7 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
-/// Kids — the preschool visual language of Cuenta Clara.
+/// Kids — the preschool visual language of Matik.
 ///
 /// Material 3 stays as *behaviour* (navigation, states, accessibility); the
 /// skin is fully replaced: a warm cream canvas washed with a soft sky

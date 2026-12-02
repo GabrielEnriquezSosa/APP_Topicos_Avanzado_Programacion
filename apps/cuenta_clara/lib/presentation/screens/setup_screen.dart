@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../domain/session.dart';
 import '../state/session_controller.dart';
 import '../theme/kids_theme.dart';
+import '../theme/operation_visual.dart';
 import '../widgets/press_bounce.dart';
 
 /// Screen 1 of 3: choose what to play.
@@ -18,13 +19,6 @@ const _operationLabels = <Operation, String>{
   Operation.subtract: 'Restar',
   Operation.multiply: 'Multiplicar',
   Operation.divide: 'Dividir',
-};
-
-const _operationColors = <Operation, Color>{
-  Operation.add: Kids.sun,
-  Operation.subtract: Kids.coral,
-  Operation.multiply: Kids.grass,
-  Operation.divide: Kids.grape,
 };
 
 const _difficultyLabels = <Difficulty, String>{
@@ -177,7 +171,7 @@ class _OperationTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final accent = _operationColors[operation]!;
+    final accent = operation.tint;
     return PressBounce(
       onTap: onTap,
       pressedScale: 0.96,

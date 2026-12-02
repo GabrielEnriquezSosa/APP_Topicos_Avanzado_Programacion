@@ -84,7 +84,11 @@ class SessionScreen extends ConsumerWidget {
                       ],
                     ),
                     const SizedBox(height: Kids.s8),
-                    Mascot(mood: mood, width: 104),
+                    Mascot(
+                      mood: mood,
+                      width: 104,
+                      operation: session.operation,
+                    ),
                     const SizedBox(height: Kids.s4),
                     Expanded(
                       flex: 4,

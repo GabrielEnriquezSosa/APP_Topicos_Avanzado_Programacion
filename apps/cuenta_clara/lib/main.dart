@@ -18,7 +18,7 @@ class CuentaClaraApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Cuenta Clara',
+      title: 'Matik',
       debugShowCheckedModeBanner: false,
       theme: kidsTheme(),
       home: const _Root(),

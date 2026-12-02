@@ -52,7 +52,7 @@ class CoverScreen extends StatelessWidget {
                             FittedBox(
                               fit: BoxFit.scaleDown,
                               child: Text(
-                                'Cuenta Clara',
+                                'Matik',
                                 style: numberStyle(
                                   size: 40,
                                   weight: FontWeight.w800,

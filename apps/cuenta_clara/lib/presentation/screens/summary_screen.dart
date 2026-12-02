@@ -64,7 +64,13 @@ class SummaryScreen extends ConsumerWidget {
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
                             const SizedBox(height: Kids.s8),
-                            Center(child: Mascot(mood: mood, width: 120)),
+                            Center(
+                              child: Mascot(
+                                mood: mood,
+                                width: 120,
+                                operation: session.operation,
+                              ),
+                            ),
                             const SizedBox(height: Kids.s8),
                             FittedBox(
                               fit: BoxFit.scaleDown,

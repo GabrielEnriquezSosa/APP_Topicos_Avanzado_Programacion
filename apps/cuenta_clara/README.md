@@ -1,4 +1,4 @@
-# Cuenta Clara
+# Matik
 
 Entrenador de suma, resta, multiplicación y división para móvil, **diseñado para
 niños de preescolar (4-6 años)**. No es una calculadora: es una app que **enseña a

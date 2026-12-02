@@ -2,22 +2,35 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../domain/session.dart';
 import '../theme/kids_theme.dart';
+import '../theme/operation_visual.dart';
 
-/// How the cloud feels right now. The session machine drives it, the painter
+/// How the block feels right now. The session machine drives it, the painter
 /// just draws it.
 enum MascotMood { idle, happy, surprised }
 
-/// Nube — the app's mascot, painted in code (D11): no bundled images, scales
-/// to any density, zero licences.
+/// Bloque — the app's mascot, painted in code (D11): no bundled images,
+/// scales to any density, zero licences.
+///
+/// It is the same sticker the launcher icon shows, brought to life: a rounded
+/// square tinted with the colour of the round's operation, the operation's
+/// glyph carved in ink at the top, and a face underneath. The glyph never lies
+/// about the round, so the character teaches instead of decorating.
 ///
 /// Idle float: a 2.2s sine, ±4px. Skipped entirely when the system disables
 /// motion; on feedback the face switches to happy or surprised instead.
 class Mascot extends StatefulWidget {
-  const Mascot({super.key, this.mood = MascotMood.idle, this.width = 104});
+  const Mascot({
+    super.key,
+    this.mood = MascotMood.idle,
+    this.width = 104,
+    this.operation = Operation.add,
+  });
 
   final MascotMood mood;
   final double width;
+  final Operation operation;
 
   @override
   State<Mascot> createState() => _MascotState();
@@ -55,78 +68,117 @@ class _MascotState extends State<Mascot> with SingleTickerProviderStateMixin {
   }
 
   Widget _face() => CustomPaint(
-    size: Size(widget.width, widget.width * 0.78),
-    painter: _MascotPainter(widget.mood),
+    size: Size(widget.width, widget.width * 0.92),
+    painter: _MascotPainter(widget.mood, widget.operation),
   );
 }
 
-/// Draws the cloud three times over: shadow block, ink outline, white fill —
-/// the same sticker look as every card, then the face on top.
+/// Draws the block the same way every sticker in the app is drawn: solid
+/// offset shadow, 3px ink outline, flat fill — then the glyph and the face.
 class _MascotPainter extends CustomPainter {
-  const _MascotPainter(this.mood);
+  const _MascotPainter(this.mood, this.operation);
 
   final MascotMood mood;
+  final Operation operation;
 
   @override
   void paint(Canvas canvas, Size size) {
     final w = size.width;
     final h = size.height;
-
-    // (centre, rx, ry) of every puff that makes the rounded silhouette.
-    final puffs = <(Offset, double, double)>[
-      (Offset(w * 0.50, h * 0.62), w * 0.40, h * 0.26),
-      (Offset(w * 0.27, h * 0.46), w * 0.16, w * 0.16),
-      (Offset(w * 0.50, h * 0.34), w * 0.21, w * 0.21),
-      (Offset(w * 0.73, h * 0.46), w * 0.15, w * 0.15),
-    ];
-
-    void drawAll(double grow, Paint paint) {
-      for (final (center, rx, ry) in puffs) {
-        canvas.drawOval(
-          Rect.fromCenter(
-            center: center,
-            width: (rx + grow) * 2,
-            height: (ry + grow) * 2,
-          ),
-          paint,
-        );
-      }
-    }
+    final body = RRect.fromRectAndRadius(
+      Rect.fromLTWH(0, 0, w, h),
+      Radius.circular(w * 0.26),
+    );
 
     // 1. Solid offset shadow (the sticker block), under everything.
-    final shadow = Paint()..color = Kids.ink.withValues(alpha: 0.16);
-    canvas.save();
-    canvas.translate(0, 6);
-    drawAll(3, shadow);
-    canvas.restore();
+    canvas.drawRRect(
+      body.shift(const Offset(0, 6)),
+      Paint()..color = Kids.ink.withValues(alpha: 0.16),
+    );
 
-    // 2. 3px ink outline.
-    drawAll(3, Paint()..color = Kids.ink);
+    // 2. 3px ink outline, drawn as a slightly larger block behind the fill.
+    canvas.drawRRect(body.inflate(3), Paint()..color = Kids.ink);
 
-    // 3. White fill.
-    drawAll(0, Paint()..color = Kids.surface);
+    // 3. Flat fill in the colour of this round's operation.
+    canvas.drawRRect(body, Paint()..color = operation.tint);
 
-    // 4. The face.
+    _paintGlyph(canvas, w, h);
+    _paintFace(canvas, w, h);
+  }
+
+  /// The `+ − × ÷` the round is about, carved in ink: dark-on-saturated keeps
+  /// the ~9:1 contrast the palette promises, where white on yellow would not.
+  void _paintGlyph(Canvas canvas, double w, double h) {
     final stroke = Paint()
       ..color = Kids.ink
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 3
+      ..strokeWidth = w * 0.075
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+    final dot = Paint()..color = Kids.ink;
+
+    final center = Offset(w * 0.50, h * 0.33);
+    final arm = w * 0.135;
+
+    switch (operation) {
+      case Operation.add:
+        canvas.drawLine(
+          center.translate(-arm, 0),
+          center.translate(arm, 0),
+          stroke,
+        );
+        canvas.drawLine(
+          center.translate(0, -arm),
+          center.translate(0, arm),
+          stroke,
+        );
+      case Operation.subtract:
+        canvas.drawLine(
+          center.translate(-arm, 0),
+          center.translate(arm, 0),
+          stroke,
+        );
+      case Operation.multiply:
+        final d = arm * 0.72;
+        canvas.drawLine(
+          center.translate(-d, -d),
+          center.translate(d, d),
+          stroke,
+        );
+        canvas.drawLine(
+          center.translate(d, -d),
+          center.translate(-d, d),
+          stroke,
+        );
+      case Operation.divide:
+        canvas.drawLine(
+          center.translate(-arm, 0),
+          center.translate(arm, 0),
+          stroke,
+        );
+        canvas.drawCircle(center.translate(0, -arm * 0.86), w * 0.036, dot);
+        canvas.drawCircle(center.translate(0, arm * 0.86), w * 0.036, dot);
+    }
+  }
+
+  void _paintFace(Canvas canvas, double w, double h) {
+    final stroke = Paint()
+      ..color = Kids.ink
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = w * 0.032
       ..strokeCap = StrokeCap.round;
     final fill = Paint()..color = Kids.ink;
 
-    final eyeLeft = Offset(w * 0.40, h * 0.55);
-    final eyeRight = Offset(w * 0.60, h * 0.55);
+    final eyeLeft = Offset(w * 0.40, h * 0.72);
+    final eyeRight = Offset(w * 0.60, h * 0.72);
+    final mouth = Offset(w * 0.50, h * 0.76);
 
     switch (mood) {
       case MascotMood.idle:
-        canvas.drawCircle(eyeLeft, w * 0.035, fill);
-        canvas.drawCircle(eyeRight, w * 0.035, fill);
+        canvas.drawCircle(eyeLeft, w * 0.032, fill);
+        canvas.drawCircle(eyeRight, w * 0.032, fill);
         canvas.drawArc(
-          Rect.fromCenter(
-            center: Offset(w * 0.50, h * 0.58),
-            width: w * 0.24,
-            height: h * 0.24,
-          ),
+          Rect.fromCenter(center: mouth, width: w * 0.22, height: h * 0.16),
           math.pi * 0.15,
           math.pi * 0.7,
           false,
@@ -149,11 +201,7 @@ class _MascotPainter extends CustomPainter {
           stroke,
         );
         canvas.drawArc(
-          Rect.fromCenter(
-            center: Offset(w * 0.50, h * 0.58),
-            width: w * 0.28,
-            height: h * 0.28,
-          ),
+          Rect.fromCenter(center: mouth, width: w * 0.26, height: h * 0.20),
           0,
           math.pi,
           true,
@@ -161,23 +209,24 @@ class _MascotPainter extends CustomPainter {
         );
         canvas.drawRRect(
           RRect.fromRectAndRadius(
-            Rect.fromLTWH(w * 0.44, h * 0.58, w * 0.12, h * 0.05),
+            Rect.fromLTWH(w * 0.44, h * 0.76, w * 0.12, h * 0.04),
             const Radius.circular(2),
           ),
           Paint()..color = Kids.surface,
         );
-        // Rosy cheeks.
-        final cheeks = Paint()..color = Kids.coral.withValues(alpha: 0.55);
-        canvas.drawCircle(Offset(w * 0.24, h * 0.60), w * 0.05, cheeks);
-        canvas.drawCircle(Offset(w * 0.76, h * 0.60), w * 0.05, cheeks);
+        // Rosy cheeks, lighter so they read on any of the four tints.
+        final cheeks = Paint()..color = Kids.surface.withValues(alpha: 0.55);
+        canvas.drawCircle(Offset(w * 0.24, h * 0.74), w * 0.05, cheeks);
+        canvas.drawCircle(Offset(w * 0.76, h * 0.74), w * 0.05, cheeks);
       case MascotMood.surprised:
         // Round eyes and a round "O" mouth.
-        canvas.drawCircle(eyeLeft, w * 0.045, fill);
-        canvas.drawCircle(eyeRight, w * 0.045, fill);
-        canvas.drawCircle(Offset(w * 0.50, h * 0.62), w * 0.05, fill);
+        canvas.drawCircle(eyeLeft, w * 0.042, fill);
+        canvas.drawCircle(eyeRight, w * 0.042, fill);
+        canvas.drawCircle(mouth, w * 0.05, fill);
     }
   }
 
   @override
-  bool shouldRepaint(_MascotPainter old) => old.mood != mood;
+  bool shouldRepaint(_MascotPainter old) =>
+      old.mood != mood || old.operation != operation;
 }
